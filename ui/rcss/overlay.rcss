@@ -1,6 +1,6 @@
-/* In-game overlay (src/ui/Overlay.*): the launcher theme on a dimmed game picture. Loaded after theme.rcss. */
+/* In-game overlay (src/ui/Overlay.*): the launcher theme on a dimmed game picture. Loaded after tokens.rcss and theme.rcss. */
 body#overlay {
-    background-color: #040C1BD9;
+    background-color: var(--dim);
     decorator: none;
     justify-content: space-between;
 }
@@ -10,22 +10,22 @@ body#overlay {
     display: flex;
     flex-direction: column;
     align-self: center;
-    width: 760dp;
+    width: var(--content-w);
     padding: 34dp 0 0 0;
 }
 #ov-page .filerow { width: 100%; box-sizing: border-box; }
-#ov-title { font-size: 30dp; margin-bottom: 8dp; }
+#ov-title { font-size: var(--fs-2xl); margin-bottom: var(--s-2); }
 #ov-title.tabs { display: flex; flex-direction: row; align-items: flex-end; }
-#ov-title .ov-tab { display: block; margin-right: 28dp; color: #7C9CC4; font-size: 18dp; white-space: nowrap; }
-#ov-title .ov-tab.on { color: #FFD43B; font-size: 30dp; }
-#ov-note { font-size: 13dp; color: #FFD43B; min-height: 18dp; margin-bottom: 6dp; }
-#ov-page { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-right: 12dp; }
-.ov-menu { display: flex; flex-direction: column; gap: 12dp; align-items: flex-start; padding-left: 26dp; }
+#ov-title .ov-tab { display: block; margin-right: var(--s-6); color: var(--text-muted); font-size: var(--fs-lg); white-space: nowrap; }
+#ov-title .ov-tab.on { color: var(--brand); font-size: var(--fs-2xl); }
+#ov-note { font-size: var(--fs-sm); color: var(--brand); min-height: 18dp; margin-bottom: 6dp; }
+#ov-page { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-right: var(--s-3); }
+.ov-menu { display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; padding-left: var(--nav-indent); }
 .ov-menu button.nav { width: 420dp; }
-.ov-text { margin: 10dp 0 20dp 26dp; width: 600dp; color: #A9C6E6; }
+.ov-text { margin: 10dp 0 20dp var(--nav-indent); width: 600dp; color: var(--text-secondary); }
 
 /* when a setting takes effect */
-.applybadge { font-size: 11dp; letter-spacing: 1dp; margin-top: 2dp; }
-.applybadge-now { color: #7BE08F; }
-.applybadge-match { color: #FFD43B; }
-.applybadge-restart { color: #A9C6E6; }
+.applybadge { font-size: var(--fs-2xs); letter-spacing: 1dp; margin-top: 2dp; }
+.applybadge-now { color: var(--success); }
+.applybadge-match { color: var(--brand); }
+.applybadge-restart { color: var(--text-secondary); }

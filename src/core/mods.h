@@ -24,6 +24,7 @@ struct ModInfo {
     int priority = 100;
     int api = 1;
     bool enabledByManifest = true;
+    bool affectsGameplay = true;  // manifest "affects_gameplay"; missing = true (the safe side: a mod counts as changing play unless it says otherwise)
     std::string folder;          // folder name inside the mods root
     std::filesystem::path dir;
     std::string problem;         // manifest unreadable / invalid: the mod cannot be used

@@ -9,7 +9,7 @@
   1. builds launcher.exe (Release) with the version string, unless -NoBuild
   2. stages  <Out>\<Name>-v<Version>-alpha\  with launcher.exe, the game exe, the VC runtime DLLs, ui\ assets\ config\ (from the
      repository, not from build\bin), fsr1\, LICENSE, CREDITS.md, THIRD_PARTY_NOTICES.md, GAME_DATA_NOTICE.md, README.txt, portable.txt
-  3. writes <Out>\<Name>-v<Version>-alpha-win64.zip (forward-slash entries), manifest-v<Version>.txt (SHA-256 of every file,
+  3. writes <Out>\<Name>-v<Version>-alpha-Windows-x64.zip (forward-slash entries), manifest-v<Version>.txt (SHA-256 of every file,
      status against the previous release folder) and CHANGES-v<Version>.txt (header + packaging\changes\<Version>.txt)
 
   Refuses to continue when: the game exe is older than compat.vsync_vrr_fix_build in config\profile.json, a shipped file
@@ -39,7 +39,8 @@ if (-not $Out) { $Out = Join-Path $repo 'release-out' }
 if (-not $BuildDir) { $BuildDir = Join-Path $repo 'build' }
 $folderName = "$Name-v$Version-alpha"
 $stage = Join-Path $Out $folderName
-$zipPath = Join-Path $Out "$folderName-win64.zip"
+$zipSuffix = "Windows-x64"   # since 0.4.4 (before: win64): RecompLauncher picks the file for the PC from the words in the name
+$zipPath = Join-Path $Out "$folderName-$zipSuffix.zip"
 $manifestPath = Join-Path $Out "manifest-v$Version.txt"
 $changesPath = Join-Path $Out "CHANGES-v$Version.txt"
 $changesSrc = Join-Path $repo "packaging\changes\$Version.txt"
@@ -137,6 +138,7 @@ if ($BundledMods) {
 (Get-Content (Join-Path $repo 'packaging\README.txt.in') -Raw -Encoding utf8).Replace('@VERSION@', $Version) |
     Set-Content (Join-Path $stage 'README.txt') -Encoding utf8 -NoNewline
 New-Item -ItemType File (Join-Path $stage 'portable.txt') | Out-Null
+if (Test-Path (Join-Path $repo 'packaging\recomplauncher.json')) { Copy-Item (Join-Path $repo 'packaging\recomplauncher.json') (Join-Path $stage 'recomplauncher.json') }   # top of the zip, for RecompLauncher (design only: nothing is submitted)
 
 # ---- checks on what is shipped
 $stage = (Get-Item $stage).FullName   # long form of the path (8.3 short names would break the relative paths below)
@@ -166,7 +168,7 @@ $zipSize = (Get-Item $zipPath).Length
 $today = Get-Date -Format 'yyyy-MM-dd'
 $L = New-Object System.Collections.Generic.List[string]
 $L.Add("RELEASE MANIFEST v$Version - Godzilla: Save the Earth recomp, early alpha (a Replay Revival recomp)")
-$L.Add("Written $today. Packaged as $folderName-win64.zip. Game exe: ste-recomp.exe = build c$gameBuild, version $gameVer, taken from: $(Split-Path $GameExe -Leaf).")
+$L.Add("Written $today. Packaged as $folderName-$zipSuffix.zip. Game exe: ste-recomp.exe = build c$gameBuild, version $gameVer, taken from: $(Split-Path $GameExe -Leaf).")
 $L.Add("Columns: [status vs $(if ($Previous) { Split-Path $Previous -Leaf } else { 'no previous release' })] | path inside the release folder | bytes | SHA-256")
 $L.Add('')
 $L.Add('=== FILES SHIPPED ===')
@@ -181,7 +183,7 @@ foreach ($f in $files) {
 }
 $L.Add('')
 $L.Add("Total: $($files.Count) files, $([math]::Round($total / 1MB, 1)) MB uncompressed.")
-$L.Add("Zip: $folderName-win64.zip | $zipSize bytes | SHA-256 $zipHash")
+$L.Add("Zip: $folderName-$zipSuffix.zip | $zipSize bytes | SHA-256 $zipHash")
 $L.Add('')
 $L.Add('=== EXPLICIT EXCLUDES (never in the zip) ===')
 $L.Add('data\, mods\, texturepacks\ except the two button_prompts_* packs, shadercache\, saves\, logs, *.log, *.err, *.out, *.dmp, screenshots, *.pdb, *.bak, other candidate exes, any default.xbe / game files / disc images, tools\ (except tools\mods and tools\python), docs\, tests\, .agent-state, .claude, play*.bat, xiso_unpack_tool.exe.')

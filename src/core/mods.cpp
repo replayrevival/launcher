@@ -99,6 +99,7 @@ bool parseManifest(const std::string& text, ModInfo& m, std::string& err) {
         if (j.contains("priority") && j["priority"].is_number()) m.priority = j["priority"].get<int>();
         if (j.contains("api") && j["api"].is_number()) m.api = j["api"].get<int>();
         if (j.contains("enabled") && j["enabled"].is_boolean()) m.enabledByManifest = j["enabled"].get<bool>();
+        if (j.contains("affects_gameplay") && j["affects_gameplay"].is_boolean()) m.affectsGameplay = j["affects_gameplay"].get<bool>();
         if (j.contains("patches")) {
             if (!j["patches"].is_array()) { err = "\"patches\" in manifest.json must be a list."; return false; }
             for (auto& p : j["patches"]) {

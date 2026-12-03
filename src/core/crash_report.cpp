@@ -122,7 +122,15 @@ bool writeCrashReport(const CrashReportInput& in, std::string& err) {
         return mz_zip_writer_add_mem(&zip, name, data.data(), data.size(), MZ_DEFAULT_LEVEL) != 0;
     };
     bool ok = true;
-    std::string readme =
+    std::string readme = in.feedback ?
+        std::string("Feedback report\r\n\r\nThis zip was made by the launcher's Feedback page. It contains:\r\n"
+        "  feedback.txt        what you wrote\r\n"
+        "  info.txt            the launcher version") + (in.includeDetails ? ", the game version, your graphics card and display" : "") + "\r\n" +
+        (in.includeDetails ? "  game_output.txt, game_errors.txt   the game's logs from the last start, if there are any\r\n"
+        "  ste_enhance.ini, ste_video.ini   your game settings\r\n"
+        "  crash.dmp           a crash dump, if the game wrote one (it can contain file paths; delete it if you prefer)\r\n" : "") +
+        "\r\nIn the text files your user name and folder names are replaced by <user>, <game folder> and similar.\r\n\r\n" + in.supportText + "\r\n"
+        : std::string(
         "Crash report\r\n\r\n"
         "This zip was made by the launcher's \"Save crash report\" button. It contains:\r\n"
         "  info.txt            launcher and game version, exit code, graphics card, the settings of that start\r\n"
@@ -132,15 +140,16 @@ bool writeCrashReport(const CrashReportInput& in, std::string& err) {
         "  crash.dmp           a crash dump (a snapshot of the game's memory when it crashed), if the game wrote one\r\n\r\n"
         "In the text files your user name and folder names are replaced by <user>, <game folder> and similar. The crash dump is a memory\r\n"
         "snapshot and cannot be cleaned that way: it can contain file paths. It contains no game files you can use, but if you are\r\n"
-        "not comfortable sending it, delete crash.dmp from the zip and send the rest.\r\n\r\n" + in.supportText + "\r\n";
+        "not comfortable sending it, delete crash.dmp from the zip and send the rest.\r\n\r\n") + in.supportText + "\r\n";
     ok = ok && add("README.txt", readme);
     ok = ok && add("info.txt", redactPaths(in.info, in.redactions));
+    if (!in.note.empty()) ok = ok && add("feedback.txt", redactPaths(in.note, in.redactions));
     std::string text;
-    if (readFile(in.outLog, text)) ok = ok && add("game_output.txt", redactPaths(text, in.redactions));
-    if (readFile(in.errLog, text)) ok = ok && add("game_errors.txt", redactPaths(text, in.redactions));
+    if (in.includeDetails && readFile(in.outLog, text)) ok = ok && add("game_output.txt", redactPaths(text, in.redactions));
+    if (in.includeDetails && readFile(in.errLog, text)) ok = ok && add("game_errors.txt", redactPaths(text, in.redactions));
     for (const char* ini : {"ste_enhance.ini", "ste_video.ini"})
-        if (readFile(in.settingsDir / ini, text)) ok = ok && add(ini, redactPaths(text, in.redactions));
-    if (!in.evidence.newestDump.empty()) {
+        if (in.includeDetails && readFile(in.settingsDir / ini, text)) ok = ok && add(ini, redactPaths(text, in.redactions));
+    if (in.includeDetails && !in.evidence.newestDump.empty()) {
         std::string dump;
         if (readFile(in.evidence.newestDump, dump, kMaxDump)) ok = ok && add("crash.dmp", dump);
         else ok = ok && add("crash_dump_missing.txt", "The crash dump was too large or could not be read, so it was left out.\r\n");

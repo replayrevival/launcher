@@ -1,0 +1,9 @@
+{
+  "tagline": "Widescreen, full resolution, Biollante playable, Solo Destruction. Runs from your own game copy.",
+  "whats_new_title": "What's new",
+  "whats_new": [
+    ["NEW", "Bring over your saves, settings and mods from an older version"],
+    ["NEW", "Automatic backups of your saves, with Restore"],
+    ["FIX", "A clearer look: Inter and Exo 2 fonts, one highlight for mouse and controller"]
+  ]
+}

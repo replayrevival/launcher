@@ -1,5 +1,7 @@
 #include "core/state.h"
 
+#include <cstdlib>
+
 #include <nlohmann/json.hpp>
 
 #include <fstream>
@@ -36,7 +38,22 @@ bool LauncherState::load(const fs::path& file) {
         sourceSize = j.value("source_size", uint64_t(0));
         sourceMtime = j.value("source_mtime", int64_t(0));
         displayChoice = j.value("display_choice", -1);
-        uiSize = j.value("ui_size", 100);
+        if (j.contains("ui_size_pct")) {
+            uiSize = j.value("ui_size_pct", 0);
+        } else {   // an older state file: 100 meant "default" and becomes Auto; other values go to the nearest new step
+            const int old = j.value("ui_size", 100);
+            static const int steps[] = {75, 100, 125, 150, 175, 200};
+            uiSize = 0;
+            if (old != 100) { int best = 100, d = 1000; for (int s : steps) if (std::abs(s - old) < d) { d = std::abs(s - old); best = s; } uiSize = best; }
+        }
+        if (uiSize != 0 && (uiSize < 75 || uiSize > 200)) uiSize = 0;
+        backupKeep = j.value("backup_keep", 5);
+        if (backupKeep != 3 && backupKeep != 5 && backupKeep != 10) backupKeep = 5;
+        autoBackup = j.value("auto_backup", true);
+        lastRunVersion = j.value("last_run_version", "");
+        lastBackupSig = j.value("last_backup_sig", "");
+        tvMode = j.value("tv_mode", "auto");
+        if (tvMode != "auto" && tvMode != "on" && tvMode != "off") tvMode = "auto";
         vrrDefaultedOff = j.value("vrr_defaulted_off", false);
         devGameConsole = j.value("dev_game_console", false);
         firstStartNote = j.value("first_start_note", false);
@@ -57,9 +74,11 @@ bool LauncherState::save(const fs::path& file, std::string& err) const {
     json j = {{"game_path", gamePath}, {"game_kind", gameKind}, {"game_title", gameTitle}, {"game_region", gameRegion},
               {"sha256", sha256}, {"path_size", pathSize}, {"path_mtime", pathMtime},
               {"source_image", sourceImage}, {"source_size", sourceSize}, {"source_mtime", sourceMtime},
-              {"display_choice", displayChoice}, {"ui_size", uiSize},
+              {"display_choice", displayChoice}, {"ui_size_pct", uiSize}, {"backup_keep", backupKeep}, {"auto_backup", autoBackup},
+              {"last_run_version", lastRunVersion}, {"last_backup_sig", lastBackupSig}, {"tv_mode", tvMode},
               {"vrr_defaulted_off", vrrDefaultedOff}, {"update_check", updateCheck}, {"dev_game_console", devGameConsole}, {"first_start_note", firstStartNote}, {"recent_dirs", recentDirs}, {"last_update_check", lastUpdateCheck},
-              {"latest_tag", latestTag}, {"latest_url", latestUrl}};
+              {"latest_tag", latestTag}, {"latest_url", latestUrl}
+              };
     const fs::path tmp = file.string() + ".tmp";
     {
         std::ofstream f(tmp, std::ios::binary | std::ios::trunc);

@@ -92,9 +92,8 @@ std::unique_ptr<Host> Host::create(const InitInfo& info, std::string& err) {
     m.rmlStarted = true;
     registerDecorators();
     const std::string fontDir = pathToUtf8(res / "assets" / "fonts") + "/";
-    Rml::LoadFontFace(fontDir + "PixelifySans-Bold.ttf", false, Rml::Style::FontWeight::Bold);
-    for (auto& f : {std::pair<const char*, int>{"ChakraPetch-Regular.ttf", 400}, {"ChakraPetch-Medium.ttf", 500},
-                    {"ChakraPetch-SemiBold.ttf", 600}, {"ChakraPetch-Bold.ttf", 700}})
+    for (auto& f : {std::pair<const char*, int>{"Inter-Regular.ttf", 400}, {"Inter-Medium.ttf", 500},
+                    {"Inter-SemiBold.ttf", 600}, {"Inter-Bold.ttf", 700}, {"Exo2-Bold.ttf", 700}, {"Exo2-Black.ttf", 900}})
         Rml::LoadFontFace(fontDir + f.first, false, Rml::Style::FontWeight(f.second));
 
     OverlayInit oi;

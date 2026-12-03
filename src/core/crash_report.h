@@ -29,6 +29,9 @@ struct CrashReportInput {
     std::string info;                      // launcher / game version, exit code, hardware (plain text)
     std::string supportText;               // where to send it, shown in the README
     std::vector<std::pair<std::string, std::string>> redactions;  // path -> replacement
+    std::string note;                      // Settings > Feedback: what the player wrote (goes in as feedback.txt, paths cleaned)
+    bool feedback = false;                 // a feedback report (README says so) rather than a crash report
+    bool includeDetails = true;            // false: only info.txt and the note (no logs, ini files or crash dump)
 };
 
 // Writes the zip. False with a plain-language message in `err` when it could not be written.

@@ -31,6 +31,9 @@ public:
 
     // While set, every event goes here first; returning true consumes it (used to listen for a button to bind).
     std::function<bool(const SDL_Event&)> capture;
+    // Asked on every key press: true while a text field has the focus. Then letters, space, backspace and the arrow keys go to the
+    // field; only Up/Down/Enter/Escape still navigate (Enter = next control).
+    std::function<bool()> textFocus;
 
 private:
     void setHeld(NavAction dir);

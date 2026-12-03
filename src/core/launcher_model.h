@@ -55,6 +55,8 @@ public:
     // Reads the schemas and all saved files, applies the first-run preset and the V-Sync default, loads the mods.
     // (Monitors are looked at separately with refreshDisplays(), once a window exists.)
     bool load(std::string& err);
+    // Reads the player's files again (settings, state, mod switches, controller mapping) after "bring over from my old version"; the schema stays as loaded.
+    void reloadUserData();
     void loadCapabilities();
     bool saveState(std::string& err);
     bool saveSettings(std::string& err);

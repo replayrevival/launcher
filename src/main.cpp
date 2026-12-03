@@ -75,7 +75,7 @@ Args parseArgs(int argc, char** argv) {
             while (std::getline(ss, tok, ',')) {
                 NavAction act = NavAction::None;  // "wait" and unknown words just pause
                 const bool raw = tok.rfind("key:", 0) == 0 || tok.rfind("pad:", 0) == 0 || tok.rfind("trig:", 0) == 0 ||
-                                 tok.rfind("mclick:", 0) == 0 || tok.rfind("wheel:", 0) == 0 || tok.rfind("report:", 0) == 0 || tok.rfind("audit", 0) == 0;
+                                 tok.rfind("mclick:", 0) == 0 || tok.rfind("mmove:", 0) == 0 || tok.rfind("wheel:", 0) == 0 || tok.rfind("report:", 0) == 0 || tok.rfind("audit", 0) == 0 || tok.rfind("text:", 0) == 0;
                 if (!raw) Navigation::parseAction(tok, act);
                 a.script.push_back({act, raw ? tok : std::string()});
             }
@@ -84,9 +84,15 @@ Args parseArgs(int argc, char** argv) {
     return a;
 }
 
-void updateScale(Rml::Context* ctx, SDL_Window* win, float uiSize) {
+void updateScale(Rml::Context* ctx, SDL_Window* win, float uiSize, bool autoSize) {
     float s = g_testContentScale > 0 ? g_testContentScale : SDL_GetWindowDisplayScale(win);
     if (s <= 0.f) s = 1.f;
+    if (autoSize && g_testContentScale <= 0) {   // Auto: the UI also grows with the window height (1080 px = 1.0), so a 1440p or 4K window looks like the 1080p design
+        int w = 0, h = 0;
+        SDL_GetWindowSizeInPixels(win, &w, &h);
+        const float byHeight = float(h) / 1080.f;
+        if (byHeight > s) s = std::min(byHeight, 3.f);   // the larger of the Windows display scaling and the height scale, never both
+    }
     ctx->SetDensityIndependentPixelRatio(s * uiSize);
 }
 
@@ -173,16 +179,16 @@ int main(int argc, char** argv) {
 
     views::setGlyphDir(pathToUtf8(exeDir / "assets" / "glyphs"));
     const std::string fontDir = pathToUtf8(exeDir / "assets" / "fonts") + "/";
-    Rml::LoadFontFace(fontDir + "PixelifySans-Bold.ttf", false, Rml::Style::FontWeight::Bold);
-    const struct { const char* file; int weight; } chakra[] = {
-        {"ChakraPetch-Regular.ttf", 400}, {"ChakraPetch-Medium.ttf", 500},
-        {"ChakraPetch-SemiBold.ttf", 600}, {"ChakraPetch-Bold.ttf", 700}};
-    for (auto& f : chakra) Rml::LoadFontFace(fontDir + f.file, false, Rml::Style::FontWeight(f.weight));
+    // Inter (SIL OFL) for all text, Exo 2 Bold/Black for headings and section titles (Miko, 2026-12-03: no pixel font anywhere).
+    const struct { const char* file; int weight; } inter[] = {
+        {"Inter-Regular.ttf", 400}, {"Inter-Medium.ttf", 500}, {"Inter-SemiBold.ttf", 600}, {"Inter-Bold.ttf", 700},
+        {"Exo2-Bold.ttf", 700}, {"Exo2-Black.ttf", 900}};   // family "Exo 2": headings (Bold) and the biggest titles (Black)
+    for (auto& f : inter) Rml::LoadFontFace(fontDir + f.file, false, Rml::Style::FontWeight(f.weight));
 
     int pw = args.width, ph = args.height;
     SDL_GetWindowSizeInPixels(backend->window(), &pw, &ph);
     Rml::Context* ctx = Rml::CreateContext("main", Rml::Vector2i(pw, ph));
-    updateScale(ctx, backend->window(), 1.f);
+    updateScale(ctx, backend->window(), 1.f, true);
     SDL_SetWindowMinimumSize(backend->window(), 800, 560);
 
     Rml::ElementDocument* doc = ctx->LoadDocument(pathToUtf8(exeDir / "ui" / "rml" / "main.rml"));
@@ -211,7 +217,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "%s\n", err.c_str());
         return 1;
     }
-    updateScale(ctx, backend->window(), app.uiScale());
+    updateScale(ctx, backend->window(), app.uiScale(), app.uiAuto());
     if (!args.drop.empty()) app.onDrop(args.drop);
 
     Overlay overlay;
@@ -252,9 +258,9 @@ int main(int argc, char** argv) {
                 backend->setViewport(ev.window.data1, ev.window.data2);
                 ctx->SetDimensions(Rml::Vector2i(ev.window.data1, ev.window.data2));
                 overlay.resize(ev.window.data1, ev.window.data2, app.uiScale());
-                updateScale(ctx, backend->window(), app.uiScale());
+                updateScale(ctx, backend->window(), app.uiScale(), app.uiAuto());
             } else if (ev.type == SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED) {
-                updateScale(ctx, backend->window(), app.uiScale());  // moved to a monitor with another Windows scaling
+                updateScale(ctx, backend->window(), app.uiScale(), app.uiAuto());  // moved to a monitor with another Windows scaling
             } else if (overlay.visible() && (ev.type == SDL_EVENT_MOUSE_MOTION || ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
                                              ev.type == SDL_EVENT_MOUSE_BUTTON_UP || ev.type == SDL_EVENT_MOUSE_WHEEL)) {
                 // The overlay is SDL-free: translate the mouse here (keys and pads go through `nav` below and reach it as actions).
@@ -273,7 +279,7 @@ int main(int argc, char** argv) {
             }
         }
 
-        if (scaleDirty) { scaleDirty = false; updateScale(ctx, backend->window(), app.uiScale()); }
+        if (scaleDirty) { scaleDirty = false; updateScale(ctx, backend->window(), app.uiScale(), app.uiAuto()); }
         const auto now = std::chrono::steady_clock::now();
         const double dt = std::chrono::duration<double>(now - last).count();
         nav.update(dt);
@@ -320,6 +326,15 @@ int main(int argc, char** argv) {
                     }
                     nextScript = frame + 6;
                     goto stepDone;
+                } else if (step.raw.rfind("mmove:", 0) == 0) {
+                    // mmove:<data-key>:<part> moves the real mouse pointer over that element (hover test); mmove:away:x moves it to an empty spot
+                    const size_t c = v.rfind(':');
+                    float x = 0, y = 0;
+                    if (v.rfind("away", 0) == 0) { x = float(pw2) * 0.85f; y = float(ph2) * 0.6f; mouseAt(x, y); }
+                    else if (c == std::string::npos || !app.elementCenter(v.substr(0, c), v.substr(c + 1), x, y)) std::fprintf(stderr, "SCRIPT: no such element: %s\n", v.c_str());
+                    else mouseAt(x, y);
+                    nextScript = frame + 6;
+                    goto stepDone;
                 } else if (step.raw.rfind("wheel:", 0) == 0) {
                     // wheel:<n>: n notches down (negative = up) over the option list
                     mouseAt(float(pw2) * 0.5f, float(ph2) * 0.55f);
@@ -334,6 +349,15 @@ int main(int argc, char** argv) {
                     goto stepDone;
                 } else if (step.raw.rfind("audit", 0) == 0) {
                     auditNav(ctx, doc, nav, step.raw.size() > 6 ? step.raw.substr(6) : "screen");  // "audit:<label>"
+                    nextScript = frame + 6;
+                    goto stepDone;
+                } else if (step.raw.rfind("text:", 0) == 0) {  // typed text for the focused field ("text:abc"), like SDL text input
+                    static std::string typed;
+                    typed = v;
+                    SDL_Event te{};
+                    te.type = SDL_EVENT_TEXT_INPUT;
+                    te.text.text = typed.c_str();
+                    RmlSDL::InputEventHandler(ctx, backend->window(), te);
                     nextScript = frame + 6;
                     goto stepDone;
                 } else if (step.raw.rfind("report:", 0) == 0) {
@@ -398,6 +422,7 @@ int main(int argc, char** argv) {
     }
 
     // The App (and so the game process handle) must go before the UI library shuts down.
+    overlay.shutdown();  // its context must go before the library (otherwise --overlay crashed at exit)
     Rml::Shutdown();
     backend->shutdown();
     SDL_Quit();

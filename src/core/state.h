@@ -19,7 +19,12 @@ struct LauncherState {
     int64_t sourceMtime = 0;
 
     bool vrrDefaultedOff = false;  // variable refresh was set to Off by the launcher's own default, not by the user
-    int uiSize = 100;       // "UI size" percentage of the launcher (on top of the system's display scaling)
+    int uiSize = 0;         // "UI size": 0 = Auto (the larger of the Windows display scaling and window height / 1080), else 75..200 percent
+    int backupKeep = 5;     // how many backup copies to keep: 3, 5 or 10
+    bool autoBackup = true; // back up before an update and after a play session
+    std::string lastRunVersion;   // launcher version that ran last (a change means an update happened: back up first)
+    std::string lastBackupSig;    // signature of the saves at the last automatic backup (nothing changed = no new copy)
+    std::string tvMode = "auto";  // "auto" (on in Steam Game Mode / Steam Deck), "on" or "off"
     std::vector<std::string> recentDirs;  // folders chosen in the file browser, newest first (at most 8)
     bool firstStartNote = false;  // show the one-time "your settings started on MAX" note on Overview until the first PLAY or preset click
     bool devGameConsole = false;  // hidden developer toggle ("dev_game_console" in launcher_state.json): the game opens its own console

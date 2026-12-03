@@ -6,6 +6,7 @@
 
 #include "core/identify.h"
 #include "ui/App.h"
+#include "ui/Highlight.h"
 #include "ui/views/browser.h"
 
 namespace fs = std::filesystem;
@@ -21,11 +22,13 @@ void App::openBrowser(BrowseFor what) {
         case BrowseFor::UnpackParent: title = "Choose where to unpack the game (a folder named STE is made inside)"; break;
         case BrowseFor::ModZip: title = "Choose a mod (.zip)"; kind = BrowseKind::File; exts = {".zip"}; break;
         case BrowseFor::ModFolder: title = "Choose a mod folder"; break;
+        case BrowseFor::OldInstall: title = "Choose the folder of your older version (the one that holds launcher.exe)"; break;
     }
     std::vector<fs::path> recents;
     for (auto& r : state_.recentDirs) recents.push_back(pathFromUtf8(r));
     fs::path start;
     if ((what == BrowseFor::Game || what == BrowseFor::GameFolder) && !state_.gamePath.empty()) start = pathFromUtf8(state_.gamePath).parent_path();
+    if (what == BrowseFor::OldInstall) start = paths_.exeDir.parent_path();
     browser_.open(kind, title, exts, start, std::move(recents));
     browserOpen_ = true;
     modalOpen_ = true;
@@ -33,6 +36,7 @@ void App::openBrowser(BrowseFor what) {
 }
 
 void App::renderBrowser(const std::string& focusKey) {
+    resetHighlights();
     if (auto* host = doc_->GetElementById("modal-host")) host->SetInnerRML(views::browserPanel(browser_, "WINDOWS DIALOG"));
     doc_->GetContext()->Update();
     Rml::Element* e = focusKey.empty() ? nullptr : doc_->QuerySelector("[data-key=\"" + focusKey + "\"]");
@@ -74,6 +78,7 @@ void App::browserPicked(const fs::path& p) {
         case BrowseFor::UnpackParent: dlgParent_ = u; break;
         case BrowseFor::ModZip:
         case BrowseFor::ModFolder: dlgMod_ = u; break;
+        case BrowseFor::OldInstall: dlgOld_ = u; break;
     }
 }
 
@@ -92,6 +97,7 @@ void App::openNativeDialog(BrowseFor what) {
             break;
         }
         case BrowseFor::ModFolder: SDL_ShowOpenFolderDialog(&App::modDialogDone, this, window_, nullptr, false); break;
+        case BrowseFor::OldInstall: SDL_ShowOpenFolderDialog(&App::oldDirDone, this, window_, nullptr, false); break;
     }
 }
 

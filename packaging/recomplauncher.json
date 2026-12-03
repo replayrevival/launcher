@@ -1,0 +1,31 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Godzilla: Save the Earth (Xbox) - recompiled for Windows",
+  "repo": "replayrevival/ste-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your own copy of Godzilla: Save the Earth (Xbox): a disc image (.iso) or the extracted game folder that holds default.xbe",
+      "help": "Your copy is only read, never changed. The download contains no game files.",
+      "role": "game",
+      "formats": [
+        { "type": "file", "extensions": ["iso", "xiso"] },
+        { "type": "folder" }
+      ],
+      "check": { "file": "default.xbe" }
+    }
+  ],
+  "start": {
+    "program": ["ste-recomp.exe"],
+    "args": ["--game", "{input:game}"]
+  },
+  "saves": ["{install}/saves"],
+  "folders": {
+    "saves": [{ "path": "{install}/saves" }],
+    "logs": [{ "path": "{install}/data/logs" }]
+  },
+  "system": {
+    "windows": { "version": "10" }
+  }
+}

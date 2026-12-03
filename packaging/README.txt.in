@@ -24,6 +24,25 @@ HOW TO START
   Your disc image or game folder is only read and never changed. An .iso is unpacked
   once into data\game\ and reused from then on.
 
+IF WINDOWS WARNS YOU
+  Windows may say "Windows protected your PC" or warn about an unknown app, and some
+  antivirus programs are careful with new programs. Choose "More info", then "Run anyway".
+  The program is not signed with a paid certificate yet. The full source code is public on
+  GitHub, and each release lists its SHA-256 so you can check your download.
+
+UPDATING TO A NEWER VERSION
+  1. Unzip the new version into a NEW folder, next to the old one. Do not unzip over the old
+     folder and do not delete it yet.
+  2. Run launcher.exe from the new folder. On its first screen press "BRING OVER MY SAVES,
+     SETTINGS AND MODS FROM MY OLD VERSION". It finds the old folder (or lets you pick it)
+     and copies your saves, settings, mod switches and your own mods. The old folder is only
+     read, never changed or deleted.
+  3. Press PLAY once. The launcher rebuilds your script mods from your own game files.
+  Saves live next to the program (saves\), so a new folder starts empty until you bring them over.
+  By hand: copy the old saves\ folder and the old data\launcher_state.json,
+  data\input_mapping.json, data\game_settings\ and data\mods\ folders into the new folder.
+  Keep the old folder until you have checked that your saves are there.
+
 VIDEO SETTINGS
   - Resolution starts at your screen's own (native) resolution, including ultrawide
     (21:9, 32:9). With several monitors, the Display row picks the monitor.

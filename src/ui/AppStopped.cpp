@@ -41,7 +41,17 @@ std::string hex(unsigned v) {
 
 }  // namespace
 
-float App::uiScale() const { return float(state_.uiSize) / 100.f; }
+bool App::tvMode() const {
+    if (state_.tvMode == "on") return true;
+    if (state_.tvMode == "off") return false;
+    auto set = [](const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; };
+    return set("LAUNCHER_TV") || set("SteamDeck") || set("SteamGamepadUI") || set("GAMESCOPE_WAYLAND_DISPLAY");
+}
+
+float App::uiScale() const {
+    if (state_.uiSize != 0) return float(state_.uiSize) / 100.f;
+    return tvMode() ? 1.25f : 1.f;   // Auto: TV mode starts larger
+}
 
 std::string App::supportDetails(int code, double secs) const {
     std::ostringstream d;
@@ -108,12 +118,12 @@ void App::onGameExit(int code, double secs) {
         title = "The game did not get a game folder";
         body = "The game stopped with exit code 2: it was not told where your game is, or the start option was not accepted. "
                "The launcher normally passes your game folder itself, so please press Copy details and send it with your bug report. "
-               "Choosing your game again from the Overview tab may help.";
+               "Choosing your game again from Game, Overview may help.";
     } else if (code == 3) {
         const bool img = playingFromImage();
         title = img ? "The game could not use your disc image" : "The game could not use your game folder";
-        body = img ? "The game's own check of your disc image failed (exit code 3). It says what it did not like in the details below (for example that the file is not an Xbox disc image, or has no game program in it). Choose your game again from the Overview tab, or unpack the image into a folder yourself and choose that folder."
-                   : "The game's own check of your game folder failed (exit code 3). Choose your game again from the Overview tab.";
+        body = img ? "The game's own check of your disc image failed (exit code 3). It says what it did not like in the details below (for example that the file is not an Xbox disc image, or has no game program in it). Choose your game again from Game, Overview, or unpack the image into a folder yourself and choose that folder."
+                   : "The game's own check of your game folder failed (exit code 3). Choose your game again from Game, Overview.";
     } else if (code == 6) {
         title = "The game hit an internal error";
         body = "The game stopped because of an internal error in its own code (exit code 6)" + after +

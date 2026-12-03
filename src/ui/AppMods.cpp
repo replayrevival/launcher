@@ -63,13 +63,13 @@ bool App::modsAct(const std::string& action, const std::string& arg) {
         const ModInfo* m = mods_.find(arg);
         if (!m) return true;
         showModalEx("Remove this mod?", "\"" + m->title() + "\" will be taken out of the game. It is moved to the _removed folder inside your mods folder, so you can get it back.",
-                    "", "", {{"REMOVE", "modal-mod-remove-yes", arg}});
+                    "", "", {{"REMOVE", "modal-mod-remove-yes", arg, true}});
     } else if (action == "modal-mod-remove-yes") {
         closeModal();
         if (game_.running()) { showModal("Close the game first", "A mod cannot be removed while the game is running.", ""); return true; }
         const ModInfo* m = mods_.find(arg);
         const std::string name = m ? m->title() : arg;
-        if (mods_.remove(arg, err)) modsNote_ = "Removed " + name + ".";
+        if (mods_.remove(arg, err)) { modsNote_ = "Removed " + name + "."; toast(modsNote_, "ok"); }
         else showModal("Could not remove the mod", err, "");
         render();
     } else if (action == "modal-mod-replace") {
@@ -106,6 +106,7 @@ void App::pollModInstall() {
         std::string err;
         mods_.save(err);  // write the new mod into order.json so the load order is explicit
         modsNote_ = "Installed " + r.name + ". It is turned on; press PLAY to use it.";
+        toast("Installed " + r.name, "ok");
     } else if (r.kind == ModInstallResult::AlreadyInstalled) {
         modPending_ = r.sourceRoot;
         showModalEx("This mod is already installed", "\"" + r.name + "\" is already in your mods folder. Replace it with this copy? The old one is moved to _removed.",
@@ -194,6 +195,7 @@ void App::pollPatchPrepare() {
         else showModal("Some mods could not be prepared", body, "");
     } else {
         modsNote_ = r.built ? "Prepared " + std::to_string(r.built) + " patched file" + (r.built == 1 ? "" : "s") + "." : "Everything is already prepared.";
+        toast(modsNote_, "ok");
         if (patchThenPlay_) { skipPrepare_ = true; play(patchOrig_, patchBorderless_); }
     }
     render();

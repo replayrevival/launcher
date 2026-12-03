@@ -1,0 +1,68 @@
+/* Design tokens (docs/DESIGN_TOKENS.md). The single source for spacing, type, colour and motion.
+   Loaded first by main.rml and overlay.rml; theme.rcss and overlay.rcss only use var(--...).
+   All lengths are dp, so the UI scales with the window (1dp = window height / 820 px).
+   Unitless tokens (--cut-*, --line-*) are for the chamfer() decorator, which takes plain numbers. */
+
+body {
+    /* spacing: 4 px base scale */
+    --s-1: 4dp;  --s-2: 8dp;  --s-3: 12dp;  --s-4: 16dp;  --s-5: 24dp;  --s-6: 32dp;  --s-7: 40dp;  --s-8: 48dp;
+
+    /* layout */
+    --page-x: 40dp;            /* left/right page margin */
+    --content-w: 960dp;        /* width of a settings column */
+    --nav-indent: 26dp;        /* room for the yellow selection arrow */
+    --h-control: 44dp;         /* buttons, option rows' value buttons */
+    --h-control-sm: 32dp;      /* small buttons: browser entries, ghost buttons */
+    --row-pad-y: 12dp;         /* settings row top and bottom padding */
+
+    /* corners: chamfer cut in dp (RmlUi decorators take plain numbers) and outline width */
+    --cut-sm: 4;  --cut-md: 8;  --cut-lg: 12;
+    --line-1: 1;  --line-2: 2;
+    --bw: 1dp;                 /* hairline border in rcss */
+
+    /* type */
+    --fs-2xs: 11dp;  --fs-xs: 12dp;  --fs-sm: 13dp;  --fs-md: 15dp;  --fs-lg: 18dp;  --fs-xl: 22dp;  --fs-2xl: 30dp;  --fs-3xl: 40dp;
+    --fw-regular: 400;  --fw-medium: 600;  --fw-bold: 700;
+    --ls-label: 2dp;           /* small caps labels */
+    --ls-button: 1.2dp;
+    --lh-body: 1.6;
+
+    /* colour: palette */
+    --bg: #0A1A33;             /* window */
+    --surface: #0D2142;        /* cards, buttons at rest, dialogs */
+    --surface-hover: #12396A;  /* hover / focus / selected fill */
+    --surface-focus: #1B4C86;  /* hover / focus highlight fill: lighter than the selected fill so the two stay apart; white text 8:1 */
+    --danger-focus: #4A1B2E;   /* hover / focus fill of a destructive button */
+    --surface-pressed: #0E2C55;
+    --surface-disabled: #0B1B38;
+    --border: #2F5C93;         /* control outline at rest */
+    --border-subtle: #1E3A63;  /* dividers, card outlines */
+    --text: #D6ECFF;
+    --text-strong: #FFFFFF;
+    --text-label: #EAF5FF;     /* row labels and values */
+    --text-secondary: #A9C6E6;
+    --text-muted: #7C9CC4;
+    --text-disabled: #4F6D94;
+    --accent: #3FD4FF;         /* focus, active, links */
+    --accent-soft: #7FE3FF;
+    --brand: #FFD43B;          /* primary action, warnings, selection arrow */
+    --brand-soft: #FFE98F;
+    --success: #7BE08F;
+    --danger: #FF7A7A;
+    --danger-fill: #3A1626;
+    --backdrop: #040C1BCC;
+    --dim: #040C1BD9;          /* the game picture behind the in-game menu */
+    --bg-glass: #0A1A33D9;     /* hint bar */
+    --row-focus: #1A4B85B3;    /* hover / focus highlight behind a whole row or card: a soft lighter-blue fill, text stays crisp */
+    --accent-tint: #3FD4FF33;  /* hover tint, switch track when on */
+    --clear: #00000000;
+    --scan: #5AA0E614;         /* the faint grid on the window background */
+
+    /* focus ring: always the same, on every control (controller first) */
+    --hl-stripe: 4;            /* width (dp) of the bright bar on the left edge of a highlighted row or card: the focus marker now that there is no arrow */
+    --focus-glow: 0;           /* no glow: hover and focus fill the control instead (Miko, 2026-12-03) */
+
+    /* motion: short, ease-out */
+    --t-fast: 0.12s;
+    --t-base: 0.18s;
+}

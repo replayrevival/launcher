@@ -1,5 +1,6 @@
 #include <cstdio>
 #include "ui/Overlay.h"
+#include "ui/Highlight.h"
 
 #include <algorithm>
 #include <chrono>
@@ -11,8 +12,8 @@
 namespace {
 constexpr const char* kCtx = "overlay";
 
-std::string navButton(const char* label, const char* action, const char* arg, const char* key, bool def = false) {
-    return std::string("<button class=\"nav") + (def ? " default" : "") + "\" data-action=\"" + action + "\" data-arg=\"" + arg +
+std::string navButton(const char* label, const char* action, const char* arg, const char* key, bool def = false, const char* extra = "") {
+    return std::string("<button class=\"nav") + (*extra ? " " : "") + extra + (def ? " default" : "") + "\" data-action=\"" + action + "\" data-arg=\"" + arg +
            "\" data-key=\"" + key + "\"><span class=\"marker\"/>" + label + "</button>";
 }
 }  // namespace
@@ -135,6 +136,8 @@ bool Overlay::feedMouseWheel(float up) {
 
 void Overlay::update(double dt) {
     if (!visible_ || !ctx_) return;
+    views::updateRowFocus(doc_);
+    updateHighlights(doc_);
     nowMs_ += dt * 1000.0;
     if (repeatOn_ && (held_ == NavAction::Up || held_ == NavAction::Down || held_ == NavAction::Left || held_ == NavAction::Right)) {
         while (nowMs_ >= nextRepeatMs_) { nav_.push(held_); nextRepeatMs_ += 90.0; }
@@ -334,7 +337,7 @@ void Overlay::renderScreen() {
             title = "PAUSED";
             h = "<div class=\"ov-menu\">" + navButton("RESUME", "ov-resume", "", "ov-resume", true) + navButton("VIDEO", "ov-go", "video", "ov-video") +
                 navButton("ENHANCEMENTS", "ov-go", "enhance", "ov-enhance") + navButton("CONTROLLERS", "ov-go", "controls", "ov-controls") + photoButton() +
-                navButton("RETURN TO LAUNCHER", "ov-go", "launcher", "ov-launcher") + navButton("QUIT GAME", "ov-go", "quit", "ov-quit") + "</div>";
+                navButton("RETURN TO LAUNCHER", "ov-go", "launcher", "ov-launcher") + navButton("QUIT GAME", "ov-go", "quit", "ov-quit", false, "danger") + "</div>";
             break;
         case Screen::Video: title = "VIDEO"; h = views::settingsRows(*model_, "video", true, &applied_); break;
         case Screen::Enhance: title = "ENHANCEMENTS"; h = views::settingsRows(*model_, "enhance", true, &applied_); break;
@@ -346,7 +349,7 @@ void Overlay::renderScreen() {
         case Screen::ConfirmQuit:
             title = screen_ == Screen::ConfirmLauncher ? "RETURN TO LAUNCHER" : "QUIT GAME";
             h = "<p class=\"ov-text\">Leave the game? Unsaved progress is lost.</p><div class=\"ov-menu\">" +
-                navButton("NO, KEEP PLAYING", "ov-go", "main", "ov-no", true) + navButton("YES, LEAVE", "ov-yes", "", "ov-yes") + "</div>";
+                navButton("NO, KEEP PLAYING", "ov-go", "main", "ov-no", true) + navButton("YES, LEAVE", "ov-yes", "", "ov-yes", false, "danger") + "</div>";
             break;
     }
     if (auto* t = doc_->GetElementById("ov-title")) {
@@ -362,6 +365,7 @@ void Overlay::renderScreen() {
     }
     if (auto* n = doc_->GetElementById("ov-note")) n->SetInnerRML(views::esc(note_));
     if (auto* p = doc_->GetElementById("ov-page")) {
+        resetHighlights();
         p->SetInnerRML(h);
         ctx_->Update();
         p->SetScrollTop(scroll);

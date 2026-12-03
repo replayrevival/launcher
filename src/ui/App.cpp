@@ -1,6 +1,7 @@
 ﻿#include "core/update_check.h"
 #include "platform/UpdateFetch.h"
 #include "ui/App.h"
+#include "ui/Highlight.h"
 
 #include <SDL3/SDL.h>
 
@@ -55,6 +56,8 @@ App::~App() {
     if (patchRun_.valid()) patchRun_.wait();
     search_.cancel();
     if (unpackThread_.joinable()) { prog_.cancel = true; unpackThread_.join(); }
+    if (importThread_.joinable()) { importProg_.cancel = true; importThread_.join(); }
+    if (backupThread_.joinable()) { backupProg_.cancel = true; backupThread_.join(); }
     if (killOnExit_) game_.terminate();
 }
 
@@ -75,6 +78,8 @@ bool App::init(Rml::ElementDocument* doc, std::string& err) {
 
     doc->AddEventListener(Rml::EventId::Click, this);
     doc->AddEventListener(Rml::EventId::Mouseover, this);
+    doc->AddEventListener(Rml::EventId::Change, this);  // text fields
+    nav_.textFocus = [this] { return textFieldFocused(); };
 
     std::error_code ec;
     // Remembered game: trust it if the file is unchanged, otherwise check it again.
@@ -91,6 +96,8 @@ bool App::init(Rml::ElementDocument* doc, std::string& err) {
             beginCheck(p);
         }
     }
+    if (screen_ == Screen::Setup) oldInstalls_ = findOldInstalls(paths_.exeDir);  // first start: an older version next to this one?
+    if (screen_ == Screen::Main) autoBackupAtStart();
     render();
     startUpdateCheck();
     return true;
@@ -329,6 +336,12 @@ void App::takeDialogResult() {
         modSrc.swap(dlgMod_);
     }
     if (!modSrc.empty() && screen_ == Screen::Main) startModInstall(pathFromUtf8(modSrc), false);
+    std::string oldSrc;
+    {
+        std::lock_guard<std::mutex> l(dlgMu_);
+        oldSrc.swap(dlgOld_);
+    }
+    if (!oldSrc.empty() && screen_ == Screen::Setup) importPicked(pathFromUtf8(oldSrc));
     std::string parent;
     {
         std::lock_guard<std::mutex> l(dlgMu_);
@@ -352,6 +365,12 @@ void App::setTab(Tab t) {
 
 void App::ProcessEvent(Rml::Event& ev) {
     Rml::Element* e = ev.GetTargetElement();
+    if (ev.GetId() == Rml::EventId::Change) {
+        if (e && e->GetTagName() == "input") {
+            if (e->GetId() == "feedback-note") feedbackNote_ = ev.GetParameter<Rml::String>("value", "");
+        }
+        return;
+    }
     while (e && !e->HasAttribute("data-action")) e = e->GetParentNode();
     if (!e) return;
     if (ev.GetId() == Rml::EventId::Mouseover) {
@@ -430,6 +449,12 @@ void App::act(const std::string& action, const std::string& arg) {
         SDL_OpenURL(("file:///" + url).c_str());
     } else if (action == "copy-details") {
         SDL_SetClipboardText(modalDetails_.c_str());
+    } else if (feedbackAct(action, arg)) {
+        // handled (Feedback tab)
+    } else if (savesAct(action, arg)) {
+        // handled (Saves tab)
+    } else if (importAct(action, arg)) {
+        // handled (Bring over from an old version)
     } else if (action == "choose-file") {
         openBrowser(BrowseFor::Game);
     } else if (action == "choose-folder") {
@@ -457,14 +482,16 @@ void App::act(const std::string& action, const std::string& arg) {
         step_ = SetupStep::Choose;
         render();
     } else if (action == "tab") {
-        static const struct { const char* n; Tab t; } tabs[] = {{"overview", Tab::Overview}, {"video", Tab::Video},
-            {"enhance", Tab::Enhance}, {"mods", Tab::Mods}, {"controllers", Tab::Controllers}};
+        static const struct { const char* n; Tab t; } tabs[] = {{"home", Tab::Home}, {"overview", Tab::Overview}, {"video", Tab::Video},
+            {"enhance", Tab::Enhance}, {"mods", Tab::Mods}, {"controllers", Tab::Controllers}, {"launcher", Tab::Launcher}, {"saves", Tab::Saves},
+            {"feedback", Tab::Feedback}
+            };
         for (auto& t : tabs)
-            if (arg == t.n) setTab(t.t);
+            if (arg == t.n && tabAvailable(t.t)) setTab(t.t);
     } else if (action == "preset") {
         dismissFirstStartNote();
         applyPresetNoted(arg);
-        saveSettings();
+        if (saveSettings()) toast("Preset applied", "ok");
         render();
     } else if (action == "open-update") {
         if (isSafeReleaseUrl(state_.latestUrl)) SDL_OpenURL(state_.latestUrl.c_str());
@@ -505,6 +532,7 @@ bool App::handleAction(NavAction a) {
         if (a == NavAction::Extra1) { act("search", ""); return true; }
         if (a == NavAction::Back) {
             if (step_ == SetupStep::Unpacking) cancelUnpack();
+            else if (step_ == SetupStep::Importing) importProg_.cancel = true;
             else if (step_ != SetupStep::Choose) act("restart", "");
             else if (canCancelSetup_ && !state_.gamePath.empty()) { screen_ = Screen::Main; render(); }
             return true;
@@ -513,14 +541,14 @@ bool App::handleAction(NavAction a) {
     }
 
     // main screen
-    const int n = 5;
+    const int n = tabCount();
     if (a == NavAction::PrevTab || a == NavAction::NextTab) {
         const int cur = int(tab_);
         setTab(Tab((cur + (a == NavAction::NextTab ? 1 : n - 1)) % n));
         return true;
     }
     if (a == NavAction::Back) {
-        if (tab_ != Tab::Overview) setTab(Tab::Overview);
+        if (tab_ != Tab::Home) setTab(Tab::Home);
         return true;
     }
     if (a == NavAction::Play) { play(); return true; }
@@ -531,6 +559,7 @@ bool App::handleAction(NavAction a) {
 
 void App::play(bool original, bool borderless) {
     if (screen_ != Screen::Main || game_.running()) return;
+    if (backupBusy_) { toast("Backing up your saves: one moment, then press PLAY again", "warn"); return; }
     dismissFirstStartNote();
     refreshDisplays();  // monitors may have changed since the launcher started
     if (!pendingNotice_.empty()) { render(); return; }  // shows the notice; press PLAY again to start
@@ -630,9 +659,31 @@ void App::play(bool original, bool borderless) {
     render();
 }
 
+void App::toast(const std::string& text, const char* kind) {
+    auto* host = doc_ ? doc_->GetElementById("toast-host") : nullptr;
+    if (!host) return;
+    host->SetInnerRML(std::string("<div class=\"toast ") + kind + "\">" + esc(text) + "</div>");
+    toastSince_ = SDL_GetTicks();
+    toastFading_ = false;
+}
+
 void App::update() {
+    views::updateRowFocus(doc_);
+    layoutFrame();
+    updateHighlights(doc_);   // the one driver of every hover / focus fade
+    if (toastSince_) {  // 2.6 s shown, then a short fade
+        const uint64_t age = SDL_GetTicks() - toastSince_;
+        auto* host = doc_ ? doc_->GetElementById("toast-host") : nullptr;
+        if (host && age > 2600 && !toastFading_) {
+            toastFading_ = true;
+            if (auto* t = host->GetFirstChild()) t->SetClass("fade", true);
+        }
+        if (age > 3000) { if (host) host->SetInnerRML(""); toastSince_ = 0; }
+    }
     takeDialogResult();
     pollUnpack();
+    pollImport();
+    pollBackup();
     pollModInstall();
     pollPatchPrepare();
     pollUpdateCheck();
@@ -702,7 +753,9 @@ void App::update() {
         saveSettings();
         renderHeader();
         // The overlay's "Return to launcher" is a normal end (profile exit_codes.return_to_launcher, 20): no "game stopped" box.
-        if (code != profile_.returnToLauncherCode && (code != 0 || secs < 5.0)) onGameExit(code, secs);
+        bool special = false, handled = false;   // a session the launcher reports on itself
+        if (code != profile_.returnToLauncherCode && !handled && (code != 0 || (secs < 5.0 && !special))) onGameExit(code, secs);
+        autoBackupAfterSession();   // a copy of the saves if they changed (runs in the background)
         render();
     }
 }
@@ -713,22 +766,27 @@ void App::showModalEx(const std::string& title, const std::string& body, const s
                       const std::vector<ModalButton>& buttons) {
     modalOpen_ = true;
     modalDetails_ = copyText;
-    std::string h = "<div class=\"modal-back\"><div class=\"modal modal-panel\"><div class=\"title modal-title\">" + esc(title) +
+    bool dangerous = false;
+    for (auto& b : buttons) dangerous = dangerous || b.danger;
+    std::string h = std::string("<div class=\"modal-back\"><div class=\"modal modal-panel") + (dangerous ? " danger" : "") + "\"><div class=\"title modal-title\">" + esc(title) +
                     "</div><p class=\"secondary\">" + nl2br(esc(body)) + "</p>";
     if (!shown.empty()) h += "<p class=\"mono muted\">" + nl2br(esc(shown)) + "</p>";
-    const std::string ok = "<button class=\"nav default\" data-action=\"modal-ok\" data-key=\"modal-ok\"><span class=\"marker\"/>OK</button>";
-    const std::string copy = "<button class=\"nav\" data-action=\"copy-details\" data-key=\"copy\"><span class=\"marker\"/>COPY DETAILS</button>";
+    const std::string ok = "<button class=\"nav primary default\" data-action=\"modal-ok\" data-key=\"modal-ok\"><span class=\"marker\"/>OK</button>";
+    const std::string cancel = "<button class=\"nav ghost default\" data-action=\"modal-ok\" data-key=\"modal-ok\"><span class=\"marker\"/>CANCEL</button>";
+    const std::string copy = "<button class=\"nav ghost\" data-action=\"copy-details\" data-key=\"copy\"><span class=\"marker\"/>COPY DETAILS</button>";
     if (buttons.empty()) {
-        h += "<div class=\"row\">" + ok + (copyText.empty() ? "" : copy) + "</div>";
+        h += "<div class=\"row modal-actions\">" + ok + (copyText.empty() ? "" : copy) + "</div>";
     } else {
-        h += "<div class=\"modal-col\">";
+        // a question: the actions first (red when destructive), the safe way out (CANCEL) last and focused
+        h += "<div class=\"row modal-actions\">";
         int i = 0;
         for (auto& b : buttons)
-            h += "<button class=\"nav\" data-action=\"" + b.action + "\" data-arg=\"" + b.arg + "\" data-key=\"mb" + std::to_string(i++) +
-                 "\"><span class=\"marker\"/>" + esc(b.label) + "</button>";
-        h += (copyText.empty() ? "" : copy) + ok + "</div>";
+            h += std::string("<button class=\"nav") + (b.danger ? " danger" : " primary") + "\" data-action=\"" + b.action + "\" data-arg=\"" + b.arg + "\" data-key=\"mb" +
+                 std::to_string(i++) + "\"><span class=\"marker\"/>" + esc(b.label) + "</button>";
+        h += cancel + (copyText.empty() ? "" : copy) + "</div>";
     }
     h += "</div></div>";
+    resetHighlights();
     if (auto* host = doc_->GetElementById("modal-host")) host->SetInnerRML(h);
     if (auto* ok = doc_->QuerySelector(".modal .default")) ok->Focus();
     refreshHints();
@@ -736,6 +794,7 @@ void App::showModalEx(const std::string& title, const std::string& body, const s
 
 void App::closeModal() {
     modalOpen_ = false;
+    resetHighlights();
     if (auto* host = doc_->GetElementById("modal-host")) host->SetInnerRML("");
     render();
 }
@@ -789,16 +848,40 @@ bool App::elementCenter(const std::string& key, const std::string& part, float& 
     return true;
 }
 
+const std::vector<App::Section>& App::sections() {
+    static const std::vector<Section> s = {
+        {"home", "HOME", {{"home", "HOME", Tab::Home}}},
+        {"overview", "GAME", {{"overview", "OVERVIEW", Tab::Overview}, {"video", "VIDEO", Tab::Video}, {"enhance", "ENHANCEMENTS", Tab::Enhance}}},
+        {"mods", "MODS", {{"mods", "MODS", Tab::Mods}}},
+        {"saves", "SAVES", {{"saves", "SAVES", Tab::Saves}}},
+        {"controllers", "SETTINGS", {{"controllers", "CONTROLLERS", Tab::Controllers}, {"launcher", "LAUNCHER", Tab::Launcher}}},
+        {"feedback", "FEEDBACK", {{"feedback", "FEEDBACK", Tab::Feedback}}},
+    };
+    return s;
+}
+
+const App::Section* App::sectionOf(Tab t) {
+    for (const auto& s : sections())
+        for (const auto& u : s.subs)
+            if (u.t == t) return &s;
+    return nullptr;
+}
+
 void App::renderHeader() {
-    if (auto* t = doc_->GetElementById("game-title")) t->SetInnerRML(esc(profile_.gameTitle));
-    if (auto* m = doc_->GetElementById("game-meta")) {
-        std::string meta = screen_ == Screen::Main ? "Xbox recomp · " + buildNumber() : "Xbox recomp";
-        if (screen_ == Screen::Main && !state_.gameRegion.empty()) meta += " · your copy verified (" + state_.gameRegion + ")";
-        m->SetInnerRML(esc(meta));
+    // The top shelf: the wordmark (picture) on the left, the sections in the middle, PLAY / status on the right.
+    std::string nav;
+    if (screen_ == Screen::Main) {
+        const Section* cur = sectionOf(tab_);
+        for (const auto& s : sections()) {
+            nav += std::string("<button class=\"nav tab") + (cur == &s ? " selected" : "") + "\" data-action=\"tab\" data-arg=\"" + s.subs[0].id +
+                   "\" data-key=\"nav-" + s.id + "\"><span class=\"marker\"/>" + s.label + "<span class=\"tabbar\"/></button>";
+        }
     }
+    if (auto* n = doc_->GetElementById("header-nav")) n->SetInnerRML(nav);
     std::string right;
     if (screen_ == Screen::Main) {
         if (game_.running()) right = "<div class=\"status\">GAME RUNNING</div>";
+        else if (tab_ == Tab::Home) right = "";   // the hero has its own PLAY button
         else
             right = "<button class=\"nav play default\" data-action=\"play\" data-key=\"play\"><span class=\"marker\"/>PLAY</button>";
     }
@@ -816,6 +899,11 @@ void App::render() {
     lastScope_ = scope;
     lastTab_ = tab_;
     renderHeader();
+    resetHighlights();   // new elements start at their state, never inheriting a level
+    {   // the full-width hero banner belongs to the Home tab
+        const bool heroOn = screen_ == Screen::Main && tab_ == Tab::Home;
+        if (auto* hero = doc_->GetElementById("hero")) { hero->SetClass("on", heroOn); hero->SetInnerRML(heroOn ? renderHeroHtml() : std::string()); }
+    }
     screenEl_->SetInnerRML(screen_ == Screen::Setup ? renderSetup() : renderMain());
     if (scroll > 0.f) {
         doc_->GetContext()->Update();  // lay the new content out first, or the offset would be clamped to 0
@@ -843,7 +931,7 @@ void App::refreshHints() {
         if (step_ == SetupStep::Choose) {
             hints.push_back({h.x, "search drives", false, h.xG});
             if (canCancelSetup_) hints.push_back({h.back, "back", false, h.backG});
-        } else if (step_ == SetupStep::Unpacking) {
+        } else if (step_ == SetupStep::Unpacking || step_ == SetupStep::Importing) {
             hints.clear();
             hints.push_back({h.confirm, "select", false, h.confirmG});
             hints.push_back({h.back, "cancel", false, h.backG});
@@ -874,6 +962,7 @@ std::string App::renderSetup() {
     std::string h = "<div class=\"center\">";
     const bool second = (step_ == SetupStep::Result && !checking_) || step_ == SetupStep::Unpack || step_ == SetupStep::Unpacking;
     const std::string step = std::string("STEP ") + (second ? "2" : "1") + " OF 2";
+    if (step_ == SetupStep::Import || step_ == SetupStep::Importing) return h + renderImport() + "</div>";
     h += "<div class=\"stepline\"><span class=\"chev left\"/><span>" + step + "</span><span class=\"chev right\"/></div>";
 
     if (step_ == SetupStep::Choose) {
@@ -887,6 +976,13 @@ std::string App::renderSetup() {
         h += "<div class=\"row center-row\">"
              "<button class=\"nav\" data-action=\"choose-folder\" data-key=\"choose-folder\"><span class=\"marker\"/>CHOOSE A FOLDER</button>"
              "<button class=\"nav\" data-action=\"search\" data-key=\"search\"><span class=\"marker\"/>SEARCH MY DRIVES</button></div>";
+        if (state_.gamePath.empty()) {   // first start: offer to bring things over from an older version
+            h += "<div class=\"row center-row\"><button class=\"nav\" data-action=\"import-start\" data-key=\"import-start\"><span class=\"marker\"/>"
+                 "BRING OVER MY SAVES, SETTINGS AND MODS FROM MY OLD VERSION</button></div>";
+            if (!oldInstalls_.empty()) h += "<p class=\"muted small lead\">Found an older version: " + esc(oldInstalls_.front().label) + ". Nothing in it is moved or changed.</p>";
+            h += "<p class=\"muted small lead\">Windows may warn about an unknown app when you first run this. Choose \"More info\", then \"Run anyway\". "
+                 "The source code is public on GitHub.</p>";
+        }
     } else if (step_ == SetupStep::Unpack) {
         h += "<div class=\"title big-title\">Unpack your disc image</div>";
         h += "<p class=\"secondary lead\">This disc image needs to be unpacked once (about " + esc(gbText(unpackBytes_)) + "). The game then runs from the unpacked folder.</p>";
@@ -972,62 +1068,83 @@ static std::string resultHeadline(IdStatus s) {
 }
 
 std::string App::renderMain() {
-    static const struct { const char* id; const char* label; Tab t; } tabs[] = {
-        {"overview", "OVERVIEW", Tab::Overview}, {"video", "VIDEO", Tab::Video}, {"enhance", "ENHANCEMENTS", Tab::Enhance},
-        {"mods", "MODS", Tab::Mods}, {"controllers", "CONTROLLERS", Tab::Controllers}};
-    std::string h = "<div class=\"row tabs indent\">";
-    for (auto& t : tabs)
-        h += std::string("<button class=\"nav tab") + (tab_ == t.t ? " selected" : "") + "\" data-action=\"tab\" data-arg=\"" + t.id +
-             "\" data-key=\"tab-" + t.id + "\"><span class=\"marker\"/>" + t.label + "</button>";
-    h += "</div><div id=\"page\">";
+    std::string h;
+    // sub-sections of the current header section (GAME and SETTINGS have several pages)
+    const Section* sec = sectionOf(tab_);
+    if (sec && sec->subs.size() > 1) {
+        h += "<div class=\"col\"><div class=\"row tabs subtabs\">";
+        for (auto& s : sec->subs)
+            h += std::string("<button class=\"nav tab") + (tab_ == s.t ? " selected" : "") + "\" data-action=\"tab\" data-arg=\"" + s.id +
+                 "\" data-key=\"tab-" + s.id + "\"><span class=\"marker\"/>" + s.label + "<span class=\"tabbar\"/></button>";
+        h += "</div></div>";
+    }
+    h += "<div id=\"page\">";
+    if (tab_ != Tab::Home) h += "<div class=\"col\">";   // settings-style pages: one column, centred in the frame
     switch (tab_) {
+        case Tab::Home: h += renderHome(); break;
         case Tab::Overview: h += renderOverview(); break;
         case Tab::Video: h += renderRows("video"); break;
         case Tab::Enhance: h += "<p class=\"secondary\">All off by default. Off is the original game.</p>" + renderRows("enhance"); break;
         case Tab::Controllers: h += renderControllers(); break;
+        case Tab::Launcher: h += renderLauncher(); break;
         case Tab::Mods: h += renderMods(); break;
+        case Tab::Saves: h += renderSaves(); break;
+        case Tab::Feedback: h += renderFeedback(); break;
     }
+    if (tab_ != Tab::Home) h += "</div>";
     h += "</div>";
     return h;
 }
 
 std::string App::renderOverview() {
     const std::string active = settings_.activePreset();
-    std::string h = "<div class=\"gap14\"><div class=\"section-label\">PRESET</div><div class=\"row indent\">";
+    const SettingPreset* cur = settings_.preset(active);
+    // card 1: the preset
+    std::string h = "<div class=\"gap-3\"><div class=\"card\"><div class=\"card-title\">PRESET</div><div class=\"row indent\">";
     for (auto& p : settings_.presets())
         h += std::string("<button class=\"nav preset") + (active == p.id ? " selected" : "") + "\" data-action=\"preset\" data-arg=\"" + p.id +
              "\" data-key=\"preset-" + p.id + "\"><span class=\"marker\"/>" + esc(p.name) + "</button>";
     h += "</div>";
-    const SettingPreset* cur = settings_.preset(active);
     if (state_.firstStartNote)
-        h += "<div class=\"note\" style=\"margin-top: 10dp\">Welcome. Your settings start on the <b>MAX</b> preset (widescreen, full resolution, everything unlocked). "
+        h += "<div class=\"note\">Welcome. Your settings start on the <b>MAX</b> preset (widescreen, full resolution, everything unlocked). "
              "Pick <b>ORIGINAL</b> for the game exactly as it was, or change single settings on the other tabs. Then press PLAY. "
              "Your game files are never changed.</div>";
     h += "<p id=\"preset-desc\" class=\"secondary\">" +
-         esc(cur ? cur->description : "Custom. You changed individual settings. Pick a preset to start over.") + "</p>";
+         esc(cur ? cur->description : "Custom. You changed individual settings. Pick a preset to start over.") + "</p></div>";
 
+    // card 2: your game
     auto cell = [&](const std::string& k, const std::string& v, bool good) {
         return "<div class=\"cell\"><div class=\"muted cellk\">" + esc(k) + "</div><div class=\"cellv" + (good ? " good" : "") + "\">" + esc(v) + "</div></div>";
     };
-    h += "<div class=\"grid3\">";
+    h += "<div class=\"card\"><div class=\"card-title\">YOUR GAME</div><div class=\"grid3 w-full\">";
     h += cell("GAME", state_.gameRegion.empty() ? "Verified" : "Verified · " + state_.gameRegion, true);
     h += cell("BUILD", buildNumber(), false);
     h += cell("SETTINGS", cur ? "Preset " + cur->name : "Custom", false);
-    h += "</div>";
+    h += "</div><div class=\"row filerow w-full no-indent\"><span class=\"secondary\">" + esc(shortPath(state_.gamePath)) + "</span>"
+         "<button class=\"nav\" data-action=\"change-game\" data-key=\"change-game\"><span class=\"marker\"/>CHANGE GAME</button></div></div>";
 
-    h += "<div class=\"section-label\">YOUR GAME FILE</div><div class=\"row filerow\"><span class=\"secondary\">" +
-         esc(shortPath(state_.gamePath)) + "</span>"
-         "<button class=\"nav\" data-action=\"change-game\" data-key=\"change-game\"><span class=\"marker\"/>CHANGE GAME</button></div>";
-    h += "<div class=\"section-label\">LAUNCHER</div>";
+    h += "</div>";
+    return h;
+}
+
+// Settings > Launcher: the launcher's own options (updates, size, TV mode, backups).
+std::string App::renderLauncher() {
+    std::string h = "<div class=\"gap-3\"><div class=\"card\"><div class=\"card-title\">LAUNCHER · v" + esc(LAUNCHER_VERSION) + "</div>";
     if (!state_.latestTag.empty() && isNewerVersion(state_.latestTag, LAUNCHER_VERSION)) {
-        h += "<div class=\"row filerow\"><span class=\"good\">A new version is available: " + esc(state_.latestTag) + " (you have " + LAUNCHER_VERSION +
+        h += "<div class=\"row filerow w-full no-indent\"><span class=\"good\">A new version is available: " + esc(state_.latestTag) + " (you have " + LAUNCHER_VERSION +
              ")</span><button class=\"nav\" data-action=\"open-update\" data-key=\"open-update\"><span class=\"marker\"/>OPEN DOWNLOAD PAGE</button></div>";
     }
     h += rowHtml("update-check", "Check for updates", "Once a day the launcher asks GitHub for the newest release number. Nothing is downloaded or installed.",
-                 state_.updateCheck ? "ON" : "OFF", state_.updateCheck, false);
-    h += rowHtml("ui-size", "UI size", "Larger or smaller text and buttons. It already follows your Windows display scaling.",
-                 std::to_string(state_.uiSize) + "%", false, true);
-    h += "</div>";
+                 state_.updateCheck ? "ON" : "OFF", state_.updateCheck, false, "", 1);
+    h += rowHtml("ui-size", "UI size", "Auto fits the window (bigger windows and TV mode get bigger text), or pick 75 to 200 percent.",
+                 state_.uiSize == 0 ? std::string("Auto") : std::to_string(state_.uiSize) + "%", false, true);
+    h += rowHtml("tv-mode", "TV mode", "A big full-screen look for a controller on a TV. Auto turns it on by itself on a Steam Deck or in Steam's Game Mode.",
+                 state_.tvMode == "on" ? "On" : state_.tvMode == "off" ? "Off" : std::string(tvMode() ? "Auto (on now)" : "Auto"), false, true);
+    h += rowHtml("auto-backup", "Back up my saves automatically", "A copy before an update and after a play session: saves, settings, mod switches and your own mods (never the game files).",
+                 state_.autoBackup ? "ON" : "OFF", state_.autoBackup, false, "", 1);
+    h += rowHtml("backup-keep", "Backup copies to keep", "Older copies are deleted so the backups do not fill your disk. Each copy is about the size of your saves.",
+                 std::to_string(state_.backupKeep), false, true);
+    h += "</div></div>";
     return h;
 }
 

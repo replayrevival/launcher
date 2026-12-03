@@ -22,18 +22,18 @@ std::string browserPanel(const FileBrowser& b, const std::string& nativeLabel) {
 
     // actions
     h += "<div class=\"row br-actions\">";
-    if (folderMode && !b.atDriveList()) h += btn("USE THIS FOLDER", "modal-br-use", "", "br-use", true);
-    h += btn("UP", "modal-br-up", "", "br-up", false, b.atDriveList() ? "disabled-look" : "");
-    h += btn("CANCEL", "modal-br-cancel", "", "br-cancel");
-    if (!nativeLabel.empty()) h += btn(nativeLabel, "modal-br-native", "", "br-native");
+    if (folderMode && !b.atDriveList()) h += btn("USE THIS FOLDER", "modal-br-use", "", "br-use", true, "primary");
+    h += btn("UP", "modal-br-up", "", "br-up", false, b.atDriveList() ? "ghost disabled-look" : "ghost");
+    h += btn("CANCEL", "modal-br-cancel", "", "br-cancel", false, "ghost");
+    if (!nativeLabel.empty()) h += btn(nativeLabel, "modal-br-native", "", "br-native", false, "ghost");
     h += "</div>";
 
     // places and recent folders
     h += "<div class=\"row br-places\">";
-    h += btn("THIS PC", "modal-br-pc", "", "br-pc");
+    h += btn("THIS PC", "modal-br-pc", "", "br-pc", false, "ghost");
     int i = 0;
     for (auto& p : b.places()) {
-        h += btn(p.label, "modal-br-place", std::to_string(i), "br-place-" + std::to_string(i));
+        h += btn(p.label, "modal-br-place", std::to_string(i), "br-place-" + std::to_string(i), false, "ghost");
         ++i;
     }
     h += "</div>";
@@ -42,7 +42,7 @@ std::string browserPanel(const FileBrowser& b, const std::string& nativeLabel) {
         i = 0;
         for (auto& r : b.recents()) {
             const std::string name = pathToUtf8(r.filename().empty() ? r : r.filename());
-            h += btn(name, "modal-br-recent", std::to_string(i), "br-recent-" + std::to_string(i));
+            h += btn(name, "modal-br-recent", std::to_string(i), "br-recent-" + std::to_string(i), false, "ghost");
             ++i;
         }
         h += "</div>";
@@ -52,7 +52,7 @@ std::string browserPanel(const FileBrowser& b, const std::string& nativeLabel) {
     h += "<div class=\"section-label br-label\">" + std::string(b.atDriveList() ? "DRIVES" : folderMode ? "FOLDERS" : "FOLDERS AND FILES") + "</div>";
     h += "<div class=\"br-list\">";
     if (b.entries().empty()) {
-        h += "<p class=\"muted small\" style=\"padding-left: 12dp\">" +
+        h += "<p class=\"muted small pad-3\">" +
              esc(folderMode ? "No folders in here. Use UP, or USE THIS FOLDER." : "Nothing here that matches. Use UP, or pick another place.") + "</p>";
     }
     size_t idx = 0;
@@ -64,7 +64,7 @@ std::string browserPanel(const FileBrowser& b, const std::string& nativeLabel) {
              "</span></button>";
         ++idx;
     }
-    if (b.truncated()) h += "<p class=\"muted small\" style=\"padding-left: 12dp\">Only the first entries are shown. Pick a subfolder, or use the " + esc(nativeLabel.empty() ? "search" : "Windows dialog") + ".</p>";
+    if (b.truncated()) h += "<p class=\"muted small pad-3\">Only the first entries are shown. Pick a subfolder, or use the " + esc(nativeLabel.empty() ? "search" : "Windows dialog") + ".</p>";
     h += "</div></div></div>";
     return h;
 }

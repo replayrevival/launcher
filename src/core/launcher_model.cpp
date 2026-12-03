@@ -96,6 +96,14 @@ bool LauncherModel::load(std::string& err) {
     return true;
 }
 
+void LauncherModel::reloadUserData() {
+    settings.load(settingsDir());
+    state.load(statePath());
+    mods.setRoot(modsRoot());
+    mods.reload();
+    input.load(pathToUtf8(inputMapPath()));
+}
+
 bool LauncherModel::saveState(std::string& err) { return state.save(statePath(), err); }
 
 bool LauncherModel::saveSettings(std::string& err) { return settings.save(settingsDir(), err); }
@@ -228,13 +236,38 @@ LauncherModel::StepOutcome LauncherModel::stepSetting(const std::string& id, int
         return out;
     }
     if (id == "ui-size") {
-        static const int sizes[] = {85, 100, 115, 130, 150};
-        int i = 1;
-        for (int k = 0; k < 5; ++k)
+        static const int sizes[] = {0, 75, 100, 125, 150, 175, 200};   // 0 = Auto
+        const int n = 7;
+        int i = 0;
+        for (int k = 0; k < n; ++k)
             if (sizes[k] == state.uiSize) i = k;
-        state.uiSize = sizes[((i + dir) % 5 + 5) % 5];
+        state.uiSize = sizes[((i + dir) % n + n) % n];
         saveStateNoted();
         out.uiSizeChanged = true;
+        return out;
+    }
+    if (id == "backup-keep") {
+        static const int keeps[] = {3, 5, 10};
+        int i = 1;
+        for (int k = 0; k < 3; ++k)
+            if (keeps[k] == state.backupKeep) i = k;
+        state.backupKeep = keeps[((i + dir) % 3 + 3) % 3];
+        saveStateNoted();
+        return out;
+    }
+    if (id == "auto-backup") {
+        state.autoBackup = !state.autoBackup;
+        saveStateNoted();
+        return out;
+    }
+    if (id == "tv-mode") {
+        static const char* modes[] = {"auto", "on", "off"};
+        int i = 0;
+        for (int k = 0; k < 3; ++k)
+            if (state.tvMode == modes[k]) i = k;
+        state.tvMode = modes[((i + dir) % 3 + 3) % 3];
+        saveStateNoted();
+        out.uiSizeChanged = true;   // TV mode changes the size and the look
         return out;
     }
     if (id == "vrr" && state.vrrDefaultedOff) {  // the user now owns this setting

@@ -17,6 +17,7 @@ struct SettingRow {
     std::string needs;  // capability the game must report (e.g. "hd_art"); the row is hidden otherwise
     std::string group;  // non-empty: this entry is a group header, nothing else is used
     bool toggle = false;
+    std::string slider;  // "up" | "down": draw the value as a slider bar; "up" = later choices are more (volume), "down" = earlier choices are more (render scale)
     std::string special;  // "display" / "resolution": drawn by the app from the detected monitors, no fixed choices
     std::vector<SettingChoice> choices;  // toggle: [off, on]
 };

@@ -18,10 +18,12 @@
 #include "core/file_browser.h"
 #include "core/display_modes.h"
 #include "core/identify.h"
+#include "core/import_old.h"
 #include "core/input_map.h"
 #include "core/launcher_model.h"
 #include "core/mod_patch.h"
 #include "core/mods.h"
+#include "core/save_backup.h"
 #include "core/settings.h"
 #include "core/state.h"
 #include "core/xdvdfs.h"
@@ -54,10 +56,14 @@ public:
     void onDrop(const std::string& utf8Path);     // a file or folder dropped on the window
     void refreshHints();
     void killGameOnExit(bool v) { killOnExit_ = v; }
+    // A short message in the corner ("Saved", "Installed ..."); kind "" (info), "ok", "warn" or "error". Fades out by itself.
+    void toast(const std::string& text, const char* kind = "");
     void gameConsole(bool v) { gameConsole_ = v; }
     void setGpuInfo(const std::string& s) { gpuInfo_ = s; }
     void setUiScaleListener(std::function<void()> f) { uiScaleChanged_ = std::move(f); }
-    float uiScale() const;                       // user's "UI size" multiplier (1.0 = normal)
+    float uiScale() const;                       // the UI size multiplier (Auto: 1.0, or 1.25 in TV mode; else the chosen percentage)
+    bool uiAuto() const { return state_.uiSize == 0; }   // Auto: the window height also scales the UI (main.cpp updateScale)
+    bool tvMode() const;                         // TV mode: on, or Auto on a Steam Deck / in Steam's Game Mode
     void useFakeDisplays(const std::string& jsonPath) { model_.fakeDisplays = jsonPath; }  // testing; call before init()
     // Test helpers: scroll offset of the option list, the focused row's key and a row's shown value.
     float pageScroll() const;
@@ -72,8 +78,24 @@ public:
 
 private:
     enum class Screen { Setup, Main };
-    enum class SetupStep { Choose, Searching, Result, Unpack, Unpacking };
-    enum class Tab { Overview, Video, Enhance, Mods, Controllers };
+    enum class SetupStep { Choose, Searching, Result, Unpack, Unpacking, Import, Importing };
+    // Order = order of the pad's previous/next-page buttons. Header sections: HOME, GAME (Overview, Video, Enhance), MODS, SAVES,
+    // SETTINGS (Controllers, Launcher), FEEDBACK.
+    enum class Tab { Home, Overview, Video, Enhance, Mods, Saves, Controllers, Launcher, Feedback
+    };
+    bool tabAvailable(Tab t) const {
+        (void)t;
+        return true;
+    }
+    int tabCount() const {
+        int n = int(Tab::Feedback) + 1;
+        return n;
+    }
+
+    struct SubTab { const char* id; const char* label; Tab t; };
+    struct Section { const char* id; const char* label; std::vector<SubTab> subs; };
+    static const std::vector<Section>& sections();
+    static const Section* sectionOf(Tab t);
 
     // actions
     void act(const std::string& action, const std::string& arg);
@@ -94,6 +116,33 @@ private:
     void pollUnpack();
     void afterUnpack();
     std::filesystem::path defaultUnpackTarget() const;
+    // Bring over saves, settings and mods from an older install (core/import_old.h). The old folder is only read.
+    std::string renderImport();
+    bool importAct(const std::string& action, const std::string& arg);
+    void importPicked(const std::filesystem::path& oldRoot);
+    void pollImport();
+    void reloadAfterImport();
+    // Saves tab and automatic backups (core/save_backup.h): one background job at a time (a backup or a restore)
+    std::string renderSaves();
+    bool savesAct(const std::string& action, const std::string& arg);
+    void startBackupJob(const std::string& kind, const std::string& arg, bool quiet);
+    void pollBackup();
+    void autoBackupAtStart();
+    void autoBackupAfterSession();
+    bool backupsSupported() const;
+    BackupOptions backupOptions() const;
+    std::string backupJobText() const;
+    // Home (hero), Feedback and the centred frame
+    std::string renderHome();
+    std::string renderHeroHtml();
+    std::string renderFeedback();
+    bool feedbackAct(const std::string& action, const std::string& arg);
+    void saveFeedbackReport();
+    void layoutFrame();
+    std::string feedbackNote_;
+    bool feedbackDetails_ = true;
+    float lastFrameDp_ = -1.f;
+    bool lastTvClass_ = false;
     void setTab(Tab t);
     // original: a one-off start with a clean video/enhancement ini (game defaults); the saved settings are not touched.
     // borderless: a one-off start with the window mode forced to borderless.
@@ -103,7 +152,7 @@ private:
     void saveCrashReport();
     void dismissFirstStartNote() { if (state_.firstStartNote) { state_.firstStartNote = false; saveState(); } }
     // In-launcher file browser (pad, keyboard and mouse); the Windows dialog stays available behind a button.
-    enum class BrowseFor { Game, GameFolder, UnpackParent, ModZip, ModFolder };
+    enum class BrowseFor { Game, GameFolder, UnpackParent, ModZip, ModFolder, OldInstall };
     void openBrowser(BrowseFor what);
     void renderBrowser(const std::string& focusKey = "");
     bool browserAct(const std::string& action, const std::string& arg);   // true when it was a browser action
@@ -122,7 +171,7 @@ private:
     bool updateBusy_ = false;
     int lastExitCode_ = 0;
     double lastRunSecs_ = 0;
-    struct ModalButton { std::string label, action, arg; };
+    struct ModalButton { std::string label, action, arg; bool danger = false; };
     // `copyText` is what COPY DETAILS copies; `shown` is the short text drawn in the box.
     void showModalEx(const std::string& title, const std::string& body, const std::string& shown, const std::string& copyText,
                      const std::vector<ModalButton>& buttons);
@@ -138,6 +187,7 @@ private:
     std::string renderSetup();
     std::string renderMain();
     std::string renderOverview();
+    std::string renderLauncher();
     std::string renderRows(const std::string& page);
     void renderHeader();
     std::string buildNumber() const { return model_.buildNumber(); }
@@ -147,8 +197,8 @@ private:
 
     // video tab: monitors, resolution, option rows
     static std::string rowHtml(const std::string& id, const std::string& label, const std::string& hint, const std::string& val, bool on,
-                               bool chevrons) {
-        return views::rowHtml(id, label, hint, val, on, chevrons);
+                               bool chevrons, const std::string& apply = "", int kind = 0) {
+        return views::rowHtml(id, label, hint, val, on, chevrons, apply, kind);
     }
     void refreshDisplays();
     const DisplayInfo& curDisplay() const { return model_.curDisplay(); }
@@ -176,6 +226,7 @@ private:
 
     // mods tab
     std::string renderMods();
+    bool textFieldFocused() const;
     bool modsAct(const std::string& action, const std::string& arg);  // true when the action was a mods action
     void startModInstall(const std::filesystem::path& src, bool replace);
     void pollModInstall();
@@ -199,6 +250,7 @@ private:
 
     static void SDLCALL fileDialogDone(void* ud, const char* const* list, int filter);
     static void SDLCALL unpackDirDone(void* ud, const char* const* list, int filter);
+    static void SDLCALL oldDirDone(void* ud, const char* const* list, int filter);
     void takeDialogResult();
 
     LauncherModel model_;  // declared first: the reference aliases below are bound to its fields
@@ -230,7 +282,7 @@ private:
 
     Screen screen_ = Screen::Setup;
     SetupStep step_ = SetupStep::Choose;
-    Tab tab_ = Tab::Overview;
+    Tab tab_ = Tab::Home;
     std::string lastScope_;        // which screen/step the last render was for; focus is only kept within one
     bool canCancelSetup_ = false;  // reached from "Change game", so Back returns to the main screen
 
@@ -253,6 +305,7 @@ private:
     std::mutex dlgMu_;
     std::string dlgPath_;
     std::string dlgMod_;      // zip or folder chosen for "Install a mod"
+    std::string dlgOld_;      // folder chosen as "my older version" (Bring over my saves, settings and mods)
     std::string dlgParent_;   // folder chosen for "Unpack to" (the game goes into <folder>\STE)
 
     // unpacking a disc image
@@ -273,6 +326,8 @@ private:
     GameProcess game_;
     std::string lastPlayedPreset_;
     bool killOnExit_ = false;
+    uint64_t toastSince_ = 0;
+    bool toastFading_ = false;
     bool lastOriginal_ = false, lastBorderless_ = false;  // how the last game start was made
     std::filesystem::path lastVideoIni_;                 // the video ini that start used
     std::string gpuInfo_;
@@ -287,6 +342,19 @@ private:
     std::atomic<bool> patchCancel_{false};
     bool patchBusy_ = false, patchThenPlay_ = false, patchOrig_ = false, patchBorderless_ = false;
     std::set<std::string> patchFailed_;  // mods whose patches failed this session: PLAY does not try again (the Mods tab or PREPARE PATCHES does)
+    std::vector<OldInstall> oldInstalls_;                  // older installs found next to this one (first start only)
+    OldInstall importFrom_;                                // the one the player is looking at / importing
+    std::string importNote_;
+    ImportProgress importProg_;
+    ImportResult importResult_;
+    std::thread importThread_;
+    std::atomic<bool> importDone_{false};
+    std::thread backupThread_;
+    std::atomic<bool> backupDone_{false};
+    bool backupBusy_ = false, backupQuiet_ = false;
+    std::string backupJobKind_, backupNote_, lastSafetyId_;
+    CopyProgress backupProg_;
+    BackupResult backupResult_;
     bool skipPrepare_ = false;          // the next play() does not prepare again (it just did)
     std::filesystem::path modPending_;   // source waiting for the "replace it?" answer
 

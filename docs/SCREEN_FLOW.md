@@ -24,7 +24,7 @@ Every screen is reachable and fully usable by gamepad, keyboard and mouse. Hint 
 - Remembered path stored in launcher state; re-verified (size + mtime, hash on change) at each start.
 
 ## MAIN
-- Title (Pixelify Sans) + big **PLAY**; preset row **Original / Max / Low-end** (one is highlighted; any manual edit shows "Custom").
+- Title (Exo 2) + big **PLAY**; preset row **Original / Max / Low-end** (one is highlighted; any manual edit shows "Custom").
 - Tabs:
   - **Overview**: game, verified status, path, change game, build "works with" info, brand.
   - **Video**: mode, resolution, aspect, fps cap, vsync, render scale/upscale, anisotropy, draw distance, FOV, etc. -> `ste_video.ini`.

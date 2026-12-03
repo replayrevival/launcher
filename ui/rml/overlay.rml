@@ -1,6 +1,7 @@
 <rml>
 <head>
     <title>Overlay</title>
+    <link type="text/rcss" href="../rcss/tokens.rcss"/>
     <link type="text/rcss" href="../rcss/theme.rcss"/>
     <link type="text/rcss" href="../rcss/overlay.rcss"/>
 </head>

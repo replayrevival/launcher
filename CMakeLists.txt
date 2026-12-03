@@ -38,12 +38,16 @@ add_library(ste_ui_core STATIC
     src/core/update_check.cpp
     src/core/file_browser.cpp
     src/core/display_modes.cpp
+    src/core/import_old.cpp
+    src/core/fs_copy.cpp
+    src/core/save_backup.cpp
     src/platform/ExeVersion.cpp
     src/platform/png_decode.cpp
     src/ui/NavCore.cpp
     src/ui/ControllersUi.cpp
     src/ui/Overlay.cpp
     src/ui/ChamferDecorator.cpp
+    src/ui/Highlight.cpp
     src/ui/views/rows.cpp
     src/ui/views/mods.cpp
     src/ui/views/controllers.cpp
@@ -73,6 +77,9 @@ add_library(launcher_ui STATIC
     src/ui/AppVideo.cpp
     src/ui/AppStopped.cpp
     src/ui/AppBrowser.cpp
+    src/ui/AppImport.cpp
+    src/ui/AppSaves.cpp
+    src/ui/AppHome.cpp
     src/ui/Navigation.cpp
 )
 target_compile_definitions(launcher_ui PRIVATE LAUNCHER_VERSION="${LAUNCHER_VERSION_STRING}")
@@ -178,3 +185,8 @@ add_executable(fake_game EXCLUDE_FROM_ALL tests/fake_game/fake_game.cpp)
 add_executable(update_check_test EXCLUDE_FROM_ALL tests/update_check/update_check_test.cpp src/core/update_check.cpp)
 target_include_directories(update_check_test PRIVATE src)
 target_link_libraries(update_check_test PRIVATE nlohmann_json::nlohmann_json)
+
+# Checks of the saves backups. Not shipped.
+add_executable(backup_test EXCLUDE_FROM_ALL tests/saves/backup_test.cpp src/core/save_backup.cpp src/core/fs_copy.cpp)
+target_include_directories(backup_test PRIVATE src)
+target_link_libraries(backup_test PRIVATE nlohmann_json::nlohmann_json)

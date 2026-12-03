@@ -56,12 +56,12 @@ std::string controllersPage(const LauncherModel& model, const ControllersViewSta
     if (pid.empty()) {
         // port not used: nothing to set up
     } else if (pid == "default") {
-        h += "<p class=\"secondary\" style=\"margin-top: 14dp; padding-left: 26dp\">Connect a controller to set it up. Its buttons are remembered for that controller.</p>";
+        h += "<p class=\"secondary pad-nav mt-3\">Connect a controller to set it up. Its buttons are remembered for that controller.</p>";
     } else {
         const PadSettings& p = v.pad;
         const PadFamily fam = kbd ? PadFamily::Xbox : v.portFamily;
         const PromptStyle style = kbd ? PromptStyle::Auto : parsePromptStyle(model.buttonPrompts());
-        h += "<p class=\"muted small\" style=\"padding-left: 26dp; margin-top: 6dp\">" +
+        h += "<p class=\"muted small pad-nav mt-2\">" +
              std::string(kbd ? "Keyboard controls." : "These settings are remembered for this controller, whichever port it is on.") + "</p>";
         if (!kbd) {
             h += row("Stick dead zone", "Ignore small stick movements near the centre.",
@@ -96,9 +96,9 @@ std::string controllersPage(const LauncherModel& model, const ControllersViewSta
 
     h += "<div class=\"section-label grouphead\">MENUS</div>";
     h += row("Swap confirm and back", "Menus use the right-hand button to confirm (Nintendo layout).",
-             "<button class=\"nav val" + std::string(input_.swapConfirmBack ? " on" : "") +
-                 "\" data-action=\"ctl-swap\" data-key=\"ctl-swap\"><span class=\"marker\"/><span class=\"valtext\">" +
-                 (input_.swapConfirmBack ? "ON" : "OFF") + "</span></button>");
+             "<button class=\"nav val switchrow" + std::string(input_.swapConfirmBack ? " on" : "") +
+                 "\" data-action=\"ctl-swap\" data-key=\"ctl-swap\"><span class=\"marker\"/>" + switchHtml(input_.swapConfirmBack) +
+                 "<span class=\"valtext\">" + (input_.swapConfirmBack ? "ON" : "OFF") + "</span></button>");
     return h + "</div>";
 }
 

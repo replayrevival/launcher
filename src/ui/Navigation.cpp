@@ -173,6 +173,20 @@ bool Navigation::handleEvent(const SDL_Event& ev) {
         }
         case SDL_EVENT_KEY_DOWN: {
             NavAction a = NavAction::None;
+            if (textFocus && textFocus()) {
+                switch (ev.key.key) {
+                    case SDLK_UP: a = NavAction::Up; break;
+                    case SDLK_DOWN:
+                    case SDLK_RETURN:
+                    case SDLK_KP_ENTER: a = NavAction::Down; break;
+                    case SDLK_ESCAPE: a = NavAction::Back; break;
+                    default: return false;  // typed into the field
+                }
+                if (ev.key.repeat && dirIndex(a) < 0) return true;
+                setDevice(DeviceKind::Keyboard);
+                pending_.push_back(a);
+                return true;
+            }
             switch (ev.key.key) {
                 case SDLK_UP: a = NavAction::Up; break;
                 case SDLK_DOWN: a = NavAction::Down; break;

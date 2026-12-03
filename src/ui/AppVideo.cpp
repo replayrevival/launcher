@@ -32,5 +32,6 @@ void App::stepRow(const std::string& id, int dir) { afterStep(model_.stepSetting
 void App::afterStep(const LauncherModel::StepOutcome& r) {
     if (r.uiSizeChanged && uiScaleChanged_) uiScaleChanged_();
     if (!r.saveError.empty()) showModal("Could not save", "Your choice could not be written.", r.saveError);
+    else toast("Saved", "ok");
     render();
 }

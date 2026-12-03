@@ -10,7 +10,7 @@ std::string modsPage(const LauncherModel& m_, const ModsViewState& v) {
 
     h += "<p class=\"secondary\">Mods change what the game loads. Your game files are never modified. "
          "Changes apply the next time you press PLAY. When two mods change the same file, the one lower in the list wins.</p>";
-    h += "<div class=\"row indent\" style=\"margin-top: 14dp\">"
+    h += "<div class=\"row indent mt-3\">"
          "<button class=\"nav\" data-action=\"mods-install-zip\" data-key=\"mods-zip\"><span class=\"marker\"/>INSTALL FROM ZIP...</button>"
          "<button class=\"nav\" data-action=\"mods-install-folder\" data-key=\"mods-folder\"><span class=\"marker\"/>INSTALL FROM FOLDER...</button>"
          "<button class=\"nav\" data-action=\"mods-open\" data-key=\"mods-open\"><span class=\"marker\"/>OPEN MODS FOLDER</button></div>";
@@ -19,15 +19,15 @@ std::string modsPage(const LauncherModel& m_, const ModsViewState& v) {
     if (anyPatch) {
         h.insert(h.rfind("</div>"), "<button class=\"nav\" data-action=\"mods-prepare\" data-key=\"mods-prepare\"><span class=\"marker\"/>PREPARE PATCHES</button>");
     }
-    h += "<div class=\"muted small\" style=\"display: block; padding-left: 26dp; margin-top: 6dp\">You can also drag a mod's .zip or folder onto this window.</div>";
-    if (v.patchBusy) h += "<div class=\"good\" style=\"display: block; padding-left: 26dp; margin-top: 10dp\">Preparing the patched files of your mods...</div>";
-    if (v.busy) h += "<div class=\"good\" style=\"display: block; padding-left: 26dp; margin-top: 10dp\">Installing " + esc(v.busyName) + "...</div>";
-    else if (!v.note.empty()) h += "<div class=\"good\" style=\"display: block; padding-left: 26dp; margin-top: 10dp\">" + esc(v.note) + "</div>";
+    h += "<div class=\"muted small block pad-nav mt-2\">You can also drag a mod's .zip or folder onto this window.</div>";
+    if (v.patchBusy) h += "<div class=\"good block pad-nav mt-3\">Preparing the patched files of your mods...</div>";
+    if (v.busy) h += "<div class=\"good block pad-nav mt-3\">Installing " + esc(v.busyName) + "...</div>";
+    else if (!v.note.empty()) h += "<div class=\"good block pad-nav mt-3\">" + esc(v.note) + "</div>";
 
     const auto& list = m_.mods.mods();
-    if (list.empty()) return h + "<p class=\"secondary\" style=\"margin-top: 18dp; padding-left: 26dp\">No mods installed yet.</p>";
+    if (list.empty()) return h + "<p class=\"secondary pad-nav mt-4\">No mods installed yet.</p>";
 
-    h += "<div class=\"section-label grouphead\" style=\"display: block\">INSTALLED · load order, first to last</div>";
+    h += "<div class=\"section-label grouphead block\">INSTALLED · load order, first to last</div>";
     for (size_t i = 0; i < list.size(); ++i) {
         const ModInfo& m = list[i];
         const ModStatus st = m_.mods.status(m, m_.state.sha256, m_.profile.expectedGameId);
@@ -45,7 +45,7 @@ std::string modsPage(const LauncherModel& m_, const ModsViewState& v) {
             line2 += (line2.empty() ? "" : " · ") + kind;
         }
 
-        h += "<div class=\"setrow\"><div class=\"setlabel\"><div class=\"lbl\">" + title + "</div>";
+        h += "<div class=\"card modcard\"><div class=\"setlabel\"><div class=\"lbl\">" + title + "</div>";
         if (!m.description.empty()) h += "<div class=\"muted small\">" + esc(m.description) + "</div>";
         if (!line2.empty()) h += "<div class=\"muted small\">" + esc(line2) + "</div>";
         h += std::string("<div class=\"small ") + (st.problem() ? "warnline" : "good") + "\">" + esc(st.text) + "</div>";
@@ -65,7 +65,7 @@ std::string modsPage(const LauncherModel& m_, const ModsViewState& v) {
             h += "<div class=\"muted small\">Patches: " + std::to_string(ready) + " of " + std::to_string(m.patches.size()) +
                  " prepared" + (ready < int(m.patches.size()) && lines.empty() ? " (built from your game files when you press PLAY)" : "") + "</div>" + lines;
         }
-        h += "<div class=\"row\" style=\"margin-top: 8dp; gap: 22dp\">";
+        h += "<div class=\"row mod-actions\">";
         if (m.problem.empty()) {
             if (i > 0)
                 h += "<button class=\"nav\" data-action=\"mod-up\" data-arg=\"" + esc(m.id) + "\" data-key=\"mod-up-" + esc(m.id) +
@@ -74,12 +74,12 @@ std::string modsPage(const LauncherModel& m_, const ModsViewState& v) {
                 h += "<button class=\"nav\" data-action=\"mod-down\" data-arg=\"" + esc(m.id) + "\" data-key=\"mod-down-" + esc(m.id) +
                      "\"><span class=\"marker\"/>LATER</button>";
         }
-        h += "<button class=\"nav\" data-action=\"mod-remove\" data-arg=\"" + esc(m.id) + "\" data-key=\"mod-rm-" + esc(m.id) +
+        h += "<button class=\"nav danger\" data-action=\"mod-remove\" data-arg=\"" + esc(m.id) + "\" data-key=\"mod-rm-" + esc(m.id) +
              "\"><span class=\"marker\"/>REMOVE</button></div></div>";
         if (m.problem.empty())
-            h += std::string("<button class=\"nav val") + (m.enabled ? " on" : "") + "\" data-action=\"mod-toggle\" data-arg=\"" + esc(m.id) +
-                 "\" data-key=\"mod-toggle-" + esc(m.id) + "\"><span class=\"marker\"/><span class=\"valtext\">" + (m.enabled ? "ON" : "OFF") +
-                 "</span></button>";
+            h += std::string("<button class=\"nav val switchrow") + (m.enabled ? " on" : "") + "\" data-action=\"mod-toggle\" data-arg=\"" + esc(m.id) +
+                 "\" data-key=\"mod-toggle-" + esc(m.id) + "\"><span class=\"marker\"/>" + switchHtml(m.enabled) + "<span class=\"valtext\">" +
+                 (m.enabled ? "ON" : "OFF") + "</span></button>";
         h += "</div>";
         }
     return h;
