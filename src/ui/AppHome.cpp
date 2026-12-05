@@ -21,7 +21,7 @@
 namespace fs = std::filesystem;
 
 namespace {
-constexpr float kMaxContentDp = 1760.f;   // the content column never gets wider than this, however wide the window
+constexpr float kMaxContentDp = 1840.f;   // the content column never gets wider than this, however wide the window
 
 nlohmann::json loadHome(const fs::path& exeDir) {
     std::ifstream f(exeDir / "config" / "home.json", std::ios::binary);
@@ -55,41 +55,42 @@ void App::layoutFrame() {
 std::string App::renderHeroHtml() {
     const nlohmann::json home = loadHome(paths_.exeDir);
     const std::string tag = home.value("tagline", std::string());
-    std::string h = "<div class=\"herobody\"><div class=\"label\" style=\"color: #3FD4FF\">XBOX RECOMP · EARLY ALPHA";
+    std::string h = "<div class=\"herobody\"><div class=\"herotext\"><div class=\"label herolabel\">YOUR GAME · XBOX RECOMP · EARLY ALPHA";
     if (!model_.gameVersion.empty()) h += " · " + esc(model_.gameVersion);
     h += "</div><div class=\"title hero-title\">" + esc(profile_.gameTitle) + "</div>";
     if (!tag.empty()) h += "<div class=\"hero-sub\">" + esc(tag) + "</div>";
-    h += "<div class=\"row\" style=\"margin-top: 12dp\">"
-         "<button class=\"nav play default\" data-action=\"play\" data-key=\"play\"><span class=\"marker\"/>PLAY</button>"
+    h += "</div><div class=\"row heroact\">"
          "<button class=\"nav\" data-action=\"tab\" data-arg=\"overview\" data-key=\"hero-game\"><span class=\"marker\"/>GAME OPTIONS</button>"
-         "<button class=\"nav\" data-action=\"tab\" data-arg=\"mods\" data-key=\"hero-mods\"><span class=\"marker\"/>MODS</button></div></div>";
+         "<button class=\"nav play default\" data-action=\"play\" data-key=\"play\"><span class=\"marker\"/>PLAY</button></div></div>";
     return h;
 }
 
 std::string App::renderHome() {
     const nlohmann::json home = loadHome(paths_.exeDir);
-    std::string h = "<div class=\"homegrid\"><div class=\"homerow\">";
+    std::string h = "<div class=\"homegrid\"><div class=\"homecol colwide\">";
     // what's new
     h += "<div class=\"card\"><div class=\"card-title\">" + esc(home.value("whats_new_title", std::string("What's new"))) + " · v" + esc(LAUNCHER_VERSION) + "</div>";
     if (home.contains("whats_new") && home["whats_new"].is_array())
         for (auto& it : home["whats_new"])
             if (it.is_array() && it.size() >= 2 && it[0].is_string() && it[1].is_string())
                 h += "<div class=\"hl-row\"><span class=\"badge\">" + esc(it[0].get<std::string>()) + "</span><span>" + esc(it[1].get<std::string>()) + "</span></div>";
-    h += "</div>";
+    h += "</div></div><div class=\"homecol colmid\">";
+    // your game: a tile with the game's picture, its build and the verified line
+    h += "<div class=\"card\"><div class=\"card-title\">GAMES</div><div class=\"row gamerow\"><div class=\"gametile\"><div class=\"gametile-name\">" + esc(profile_.gameTitle) + "</div></div>"
+         "<div class=\"gametile soon\"><div class=\"gametile-soon\">NEXT REPLAY REVIVAL GAME</div></div></div>"
+         "<div class=\"lbl\" style=\"margin-top: 12dp\">" + esc(model_.gameVersion.empty() ? std::string("Game program not found") : "Build " + model_.gameVersion) +
+         "</div><div class=\"muted small\">" + esc(state_.gameRegion.empty() ? std::string("Not checked") : "Your copy is verified (" + state_.gameRegion + ")") + "</div>"
+         "<div class=\"row\" style=\"margin-top: 12dp\"><button class=\"nav ghost\" data-action=\"change-game\" data-key=\"home-change\"><span class=\"marker\"/>CHANGE GAME</button></div></div>";
+    h += "</div><div class=\"homecol colnarrow\">";
     // mods
     int on = 0, total = 0;
     for (const auto& m : mods_.mods()) { ++total; on += m.enabled ? 1 : 0; }
-    h += "<div class=\"card\"><div class=\"card-title\">MODS</div><div class=\"lbl\">" + std::to_string(on) + " of " + std::to_string(total) + " switched on</div>";
+    h += "<div class=\"card\"><div class=\"card-title\">MODS · " + std::to_string(total) + " INSTALLED</div><div class=\"lbl\">" + std::to_string(on) + " of " + std::to_string(total) + " switched on</div>";
     for (const auto& m : mods_.mods()) {
         if (m.id.empty()) continue;
         h += "<div class=\"hl-row\"><span class=\"badge\" style=\"" + std::string(m.enabled ? "" : "color: #7C9CC4; border-color: #7C9CC4") + "\">" + (m.enabled ? "ON" : "OFF") + "</span><span>" + esc(m.title()) + "</span></div>";
     }
     h += "<div class=\"row\" style=\"margin-top: 12dp\"><button class=\"nav ghost\" data-action=\"tab\" data-arg=\"mods\" data-key=\"home-mods\"><span class=\"marker\"/>MANAGE MODS</button></div></div>";
-    h += "</div><div class=\"homerow\">";
-    // your game
-    h += "<div class=\"card\"><div class=\"card-title\">YOUR GAME</div><div class=\"lbl\">" + esc(model_.gameVersion.empty() ? std::string("Game program not found") : "Build " + model_.gameVersion) +
-         "</div><div class=\"muted small\">" + esc(state_.gameRegion.empty() ? std::string("Not checked") : "Your copy is verified (" + state_.gameRegion + ")") + "</div>"
-         "<div class=\"row\" style=\"margin-top: 12dp\"><button class=\"nav ghost\" data-action=\"change-game\" data-key=\"home-change\"><span class=\"marker\"/>CHANGE GAME</button></div></div>";
     // saves
     std::string last = "No backup yet";
     if (backupsSupported()) {
@@ -99,8 +100,7 @@ std::string App::renderHome() {
     h += "<div class=\"card\"><div class=\"card-title\">SAVES</div><div class=\"lbl\">" + std::string(state_.autoBackup ? "Backed up automatically" : "Automatic backups are off") +
          "</div><div class=\"muted small\">" + esc(last) + "</div>"
          "<div class=\"row\" style=\"margin-top: 12dp\"><button class=\"nav ghost\" data-action=\"tab\" data-arg=\"saves\" data-key=\"home-saves\"><span class=\"marker\"/>OPEN SAVES</button></div></div>";
-    h += "</div>";
-    h += "</div>";
+    h += "</div></div>";
     return h;
 }
 
