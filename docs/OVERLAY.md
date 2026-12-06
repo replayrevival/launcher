@@ -36,7 +36,8 @@ The launcher cannot know what the running game can change on the fly. Proposal, 
 | aspect (gameplay view), fov_scale, draw_distance, fog_scale, cull_margin | now (camera/culling are per frame) |
 | render_scale, upscale, anisotropy, mip_bias, render_threads | after restart |
 | width, height, mode, display | after restart (window mode may become "now" later) |
-| enhance.* unlocks and cheats | next match |
+| enhance.* unlocks, and the "red" cheats | next match |
+| enhance.cheat_invulnerable_p1, _invulnerable_com, _super_damage_com | now (checked mid-match on build c483) |
 | Button prompts | now |
 | input remapping, dead zone, rumble | now |
 

@@ -1,0 +1,18 @@
+Launcher and game update for 0.4.3. The game is build c483 (see the game's release notes for what changed in it). If you are updating, read the update steps in README.txt first: unzip into a NEW folder, then use "Bring over my saves, settings and mods" on the first start screen.
+
+LAUNCHER
+- In the in-game overlay, the Player 1 invulnerable, Computer invulnerable and Computer super damage cheats now apply immediately (checked mid-match). The two "red" cheats still apply at the next match.
+- New home page with the game picture, what's new, your mods and your saves. Sections (Home, Game, Mods, Saves, Settings, Feedback) are now in the top bar; Game and Settings have sub-pages.
+- Saves: automatic backups before an update and after a play session (only saves, settings, mod switches and your own mods, never game files). Restore from the Saves page; the launcher keeps the last few copies and removes only its own older ones. Backups can be large (the game's save images are about 2.4 GB each).
+- Bring over my saves, settings and mods from an older install (first start screen; the old folder is only read).
+- Feedback page: write a note and save a small report zip on your desktop. Nothing is sent by the launcher; your user name and folders are removed from the text files.
+- Clearer look: Inter for text and Exo 2 for headings (no pixel font), one highlight for mouse and controller that fades in, no yellow arrow.
+- UI size setting (Auto or 75 to 200 percent) and a TV mode (bigger targets, stronger highlight) for couch and handheld use.
+- First start screen and README mention SmartScreen/antivirus warnings for unsigned downloads.
+
+KNOWN ISSUES
+- Same as 0.4.3. TV mode auto-detect on Steam Deck is not tested yet; switch it on under Settings, Launcher.
+- The home picture is a placeholder.
+
+PACKAGE
+- Zip name now ends in -Windows-x64. Credits: fonts Inter and Exo 2 (SIL OFL). Full credits: CREDITS.md.
