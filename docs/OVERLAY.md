@@ -1,4 +1,4 @@
-﻿# In-game overlay (planned for launcher 0.1.4)
+# In-game overlay (planned for launcher 0.1.4)
 
 Status: the `Overlay` class (`src/ui/Overlay.*`, `ui/rml/overlay.rml`) is written and works inside the launcher window; the Direct3D 11 backend and the game-side hook are not. See "Refactor progress".
 

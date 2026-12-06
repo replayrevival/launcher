@@ -1,4 +1,4 @@
-﻿Launcher and game update for 0.4.3. The game is build c484 (see the game's release notes for what changed in it). If you are updating, read the update steps in README.txt first: unzip into a NEW folder, then use "Bring over my saves, settings and mods" on the first start screen.
+Launcher and game update for 0.4.3. The game is build c484 (see the game's release notes for what changed in it). If you are updating, read the update steps in README.txt first: unzip into a NEW folder, then use "Bring over my saves, settings and mods" on the first start screen.
 
 LAUNCHER
 - In the in-game overlay, the Player 1 invulnerable, Computer invulnerable and Computer super damage cheats now apply immediately (checked mid-match). The two "red" cheats still apply at the next match.
