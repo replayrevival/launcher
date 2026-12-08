@@ -11,7 +11,23 @@
   <img alt="Status: early alpha" src="https://img.shields.io/badge/status-early%20alpha-orange">
 </p>
 
-![The launcher's Video tab](docs/screenshots/0.4.0_launcher_video.png)
+![The launcher's home page](docs/screenshots/0.4.4_launcher_home_1920x1080.png)
+
+## Play it in 3 steps
+
+1. **Download** the zip from [Releases](https://github.com/replayrevival/ste-recomp/releases/latest) and unpack it anywhere you can write (not Program Files).
+2. **Run the launcher** (`launcher.exe`) and point it at your own copy of the game: a disc image (.iso) or a folder.
+3. **Press PLAY.**
+
+> **Windows may warn you the first time.** It can say "Windows protected your PC" or "unknown app" because the launcher is not signed with a paid certificate yet. Choose **More info**, then **Run anyway**. The whole source code is public on GitHub, and every release lists its SHA-256 so you can check your download.
+
+### Updating to a newer version
+The download is portable: your saves, settings and mods sit next to the program.
+1. Unzip the new version into a **new folder**, next to the old one. Don't unzip over the old one, and keep it for now.
+2. Run `launcher.exe` in the new folder and press **Bring over my saves, settings and mods from my old version**. The launcher finds your old folder (or lets you pick it) and **copies** your saves, settings, mod switches and your own mods. Your old folder is only read: nothing in it is moved, changed or deleted.
+3. Press **PLAY** once. The launcher rebuilds your script mods from your own game files.
+
+If something looks wrong, your old folder still has everything.
 
 ## What it does
 
@@ -24,6 +40,18 @@
 - **Works with a controller, keyboard or mouse.**
 
 The game itself is in its own repository: **[replayrevival/ste-recomp](https://github.com/replayrevival/ste-recomp)**. The download on its [Releases](https://github.com/replayrevival/ste-recomp/releases/latest) page contains the game and this launcher together.
+
+## What's new in v0.4.4
+
+**Updating from 0.4.3 or earlier:** unzip into a new folder and use **Bring over my saves, settings and mods** (see above), then press PLAY once.
+
+- **A new home page** with the game's picture and a big PLAY button, what's new, your game, your mods and your saves. The sections (Home, Game, Mods, Saves, Settings, Feedback) are now along the top.
+- **Saves with backups.** A copy of your saves, settings, mod switches and your own mods is made before an update and after a play session; never game files. **Restore** from the Saves page (your current files are kept first). The launcher keeps the last 5 of its own copies.
+- **Bring over my saves, settings and mods** from an older install.
+- **Feedback page:** write a note and save a small report zip on your desktop. Nothing is sent by the launcher.
+- **A clearer look:** Inter and Exo 2 fonts, one highlight for mouse and controller, no yellow arrow. **UI size** and a **TV mode** under Settings, Launcher.
+- **In the game:** the overlay's Cheats menu applies invulnerable (you / computer) and super damage immediately; the two "red" cheats from the next match. Game build c485 on a newer runtime base (details in the [release notes](https://github.com/replayrevival/launcher/releases/tag/v0.4.4-alpha)).
+- Credits: [CREDITS.md](CREDITS.md) (new fonts; design inspiration from Quiver Launcher and RecompLauncher, no code used).
 
 ## What's new in v0.4.3
 
@@ -61,16 +89,20 @@ The game itself is in its own repository: **[replayrevival/ste-recomp](https://g
 
 | | |
 |---|---|
-| ![Mods: Biollante and Solo Destruction, built from your own game files](docs/screenshots/0.4.0_launcher_mods_both.png) | ![Video](docs/screenshots/0.4.0_launcher_video.png) |
-| *Mods: Biollante and Solo Destruction, built from your own game files.* | *Video: resolution, widescreen, draw distance.* |
-| ![Controllers tab with the new Photo mode group](docs/screenshots/0.4.0_launcher_controllers_photo.png) | ![Controllers with PlayStation pictures](docs/screenshots/archive/0.2.3/0.2.3_launcher_controllers_playstation.png) |
-| *Controllers tab with the new Photo mode group.* | *The same screen with PlayStation pictures.* |
-| ![Mods](docs/screenshots/0.4.0_launcher_video.png) | ![Choosing a mod in the built-in file browser](docs/screenshots/mod_browser_zip.png) |
-| *Video tab.* | *The built-in file browser.* |
-| ![Enhancements: the G:STEM-inspired options with their credit](docs/screenshots/0.4.0_launcher_enhancements.png) | |
-| *Enhancements: the G:STEM-inspired options and their credit.* | |
-| ![The in-game menu](docs/screenshots/0.1.6_ingame_menu_paused.png) | ![The in-game menu's Enhancements page with the G:STEM-inspired options](docs/screenshots/0.2.0_ingame_menu_enhancements_credit.jpg) |
-| *The same screens inside the game (Back+Start or F1).* | *The Enhancements page in the game, with the G:STEM credit.* |
+| ![Home](docs/screenshots/0.4.4_launcher_home_1920x1080.png) | ![Mods](docs/screenshots/0.4.4_launcher_mods_1920x1080.png) |
+| *Home: the game, what's new, your mods and your saves.* | *Mods: switch on and off, set the order.* |
+| ![Video](docs/screenshots/0.4.4_launcher_video_1920x1080.png) | ![Saves](docs/screenshots/0.4.4_launcher_saves_1920x1080.png) |
+| *Game, Video: resolution, widescreen, draw distance.* | *Saves: backups with Restore.* |
+| ![Enhancements](docs/screenshots/0.4.4_launcher_enhancements_1920x1080.png) | ![Settings, Launcher](docs/screenshots/0.4.4_launcher_launcher_1920x1080.png) |
+| *Game, Enhancements: the G:STEM-inspired options and their credit.* | *Settings, Launcher: UI size, TV mode, backups.* |
+| ![Feedback](docs/screenshots/0.4.4_launcher_feedback_1920x1080.png) | ![Controllers with PlayStation pictures](docs/screenshots/archive/0.2.3/0.2.3_launcher_controllers_playstation.png) |
+| *Feedback: a small report you send yourself.* | *Controllers with PlayStation pictures (older look).* |
+| ![The in-game menu](docs/screenshots/0.1.6_ingame_menu_paused.png) | ![Choosing a mod in the built-in file browser](docs/screenshots/mod_browser_zip.png) |
+| *The same screens inside the game (Back+Start or F1; older look).* | *The built-in file browser (older look).* |
+
+On a very wide window the content stays centred:
+
+![The home page at 3440x1440](docs/screenshots/0.4.4_launcher_home_3440x1440.png)
 
 ## Not included
 **No game files, game data or game executables are in this repository, and none will be accepted.** You must own the game. This is an unofficial fan project, not affiliated with or endorsed by the game's publishers or rights holders (Toho, Atari or Pipeworks). Game names are used only to say which games the launcher works with.

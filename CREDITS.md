@@ -33,6 +33,9 @@ Shipped font files (`scripts/package.ps1` refuses to package any other .ttf): In
 ### Shipped helper: embedded Python and the game project's mod tools
 - **Python 3.15.2 embeddable package (64-bit)** (PSF licence, GPL-compatible), python.org release page `python-3152`, `python-3.15.2-embed-amd64.zip` (SHA-256 `D012F3AA29CF07436DAE8AEA1FEC0FD195C2612A0B059B1F915AE0AFB9AD1F62`, verified against the hash on python.org). Shipped unchanged as `tools\python\` (about 14 MB) so the launcher can run the game project's mod tools without Python installed on the player's PC (Miko approved bundling, 2026-11-21). The tools themselves (`tools\mods\iso_to_mod.py`, `bsf_edit.py`, `step_diff.py`) are the game project's own GPL-2.0-or-later code, standard library only.
 
+### In the same download, but not part of the launcher: the game program
+The release zip also carries `ste-recomp.exe`, built from the game repository. It contains third-party code that the launcher itself does not use: **xboxrecomp** (sp00nznet, MIT; v0.18.0 from 0.4.4, through our own fork with our patches), the **Zippingrocks xboxrecomp fork** (NV2A to Direct3D 11 renderer and DSP/combiner work, MIT / LGPL-2.1+ / GPL-2.0+ per its notice) and code that fork and xboxrecomp took from **xemu** (GPL-2.0 / LGPL-2.1+). Because of that code the game program is distributed under the GPL. Exact versions, files and licences are in the game repository's list: https://github.com/replayrevival/ste-recomp/blob/main/CREDITS.md
+
 ## Research and inspiration (no code used)
 Nothing from the people and projects below is included in the launcher or its download. Where a feature of ours was inspired by their work, it was written by us from scratch.
 

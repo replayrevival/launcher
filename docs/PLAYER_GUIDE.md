@@ -14,6 +14,16 @@ Not affiliated with or endorsed by Toho, Atari or Pipeworks. **You must own the 
 1. Unzip the download into a folder you can write to (not Program Files). Keep all the files together.
 2. Run `launcher.exe`.
 
+**Windows may warn you the first time.** It can say "Windows protected your PC" or "unknown app" because the launcher is not signed with a paid certificate yet. Choose **More info**, then **Run anyway**. The source code is public and every release lists its SHA-256, so you can check your download.
+
+### Updating to a newer version
+The download is portable: your saves, settings and mods sit next to the program.
+1. Unzip the new version into a **new folder**, next to the old one. Do not unzip over the old one.
+2. Run `launcher.exe` in the new folder and press **Bring over my saves, settings and mods from my old version** on the first start screen. The launcher finds your old folder (or lets you pick it) and **copies** your saves, settings, mod switches and your own mods. The old folder is only read: nothing in it is moved, changed or deleted.
+3. Press **PLAY** once. The launcher rebuilds your script mods from your own game files.
+
+If something looks wrong, the old folder still has everything.
+
 Everything the launcher and game write stays in that folder: `data\` (settings, mods, logs), `saves\`, `shadercache\`. To start over, close the launcher and remove those folders. Your own disc image or game folder is only ever read.
 
 ## Add your game
@@ -32,9 +42,9 @@ The launcher has its own file browser, which works with a controller, keyboard o
 If it says "this is not a game", it is not the Xbox version of *Save the Earth*, or the copy is damaged. Nothing is changed.
 
 ## Presets
-After that you land on the main screen.
+After that you land on the **Home** page: the game's banner with a big **PLAY** button, what is new, your mods and your saves. The sections are along the top: **HOME, GAME, MODS, SAVES, SETTINGS, FEEDBACK**. Presets, resolution and the other game options are under **GAME**.
 
-![Overview](screenshots/20_main_overview.png)
+![Home](screenshots/0.4.4_launcher_home_1920x1080.png)
 
 The first time, settings start on **MAX**. Choose:
 
@@ -50,7 +60,7 @@ Picking a preset sets many rows at once; you can still change single rows afterw
 - **VIDEO**: resolution (starts at your screen's own, ultrawide included), display (which monitor), window / borderless window / fullscreen (borderless, covers the whole screen) / exclusive fullscreen (advanced), gameplay view ("Original (4:3)" or "Fit my screen"; menus always stay 4:3), frame limit, V-Sync (on by default), variable refresh rate (needs FreeSync/G-Sync switched on in your driver), render scale and upscaling, draw distance, fog, field of view, texture filtering, and under SOUND AND POINTER the game's volume and whether the mouse pointer hides itself (Auto, always hidden or always shown). Volume and pointer are your own choices: the presets do not change them.
 - **ENHANCEMENTS**: unlock options (all monsters, cities, challenges, gallery), cheats, and gameplay tweaks. These are off in ORIGINAL.
 
-![Video tab](screenshots/21_video_tab.png)
+![Video tab](screenshots/0.4.4_launcher_video_1920x1080.png)
 
 Move with the arrow keys or d-pad, change a value with Left/Right, switch tabs with the shoulder buttons (or Q / E).
 
@@ -70,10 +80,23 @@ The whole launcher can be used from a pad.
 ## Mods
 The **MODS** tab installs mods from a `.zip` or a folder, turns them on and off, sets their order and removes them. Removed mods are moved aside, not deleted. A badge says whether a mod works with your game. See [MODDING.md](MODDING.md) for how mods are made. The download carries one mod, **Solo Destruction**, switched off: turn it on and press PLAY and the launcher builds it from your own game files (nothing is downloaded); it adds a SOLO DESTRUCTION row to the main menu. Modders host their own mods.
 
-![Mods](screenshots/111_mods_tab.png)
+![Mods](screenshots/0.4.4_launcher_mods_1920x1080.png)
+
+## Saves and backups
+![Saves](screenshots/0.4.4_launcher_saves_1920x1080.png)
+
+The **SAVES** page lists your saves and the backups the launcher made. A backup holds only what cannot be rebuilt: your saves, settings, mod switches and your own mods, each with its date and the game version. The unpacked game or disc data is never copied. The launcher keeps the **last 5** of its own backups and moves older ones aside. **RESTORE** brings a backup back and first keeps your current files as a "before restore" copy.
+
+## Feedback
+![Feedback](screenshots/0.4.4_launcher_feedback_1920x1080.png)
+
+**FEEDBACK** writes a short report as a zip on your desktop and opens the page where you attach it. Nothing is sent by the launcher. You choose whether to include your PC's details and the game's logs; your user name and folder names are removed from the text files.
+
+## Big screens, UI size and TV mode
+Under **SETTINGS, LAUNCHER**: **UI size** (Auto fits the window, or 75 to 200 percent) and **TV mode**, a big full-screen look for a controller on a TV (Auto switches it on by itself on a Steam Deck or in Steam's Game Mode; that auto-detect is not tested on a Steam Deck yet). On very wide windows the content stays centred.
 
 ## Updates
-Once a day the launcher can look on GitHub for a newer release and show a link on the Overview tab. It sends nothing about you and only opens github.com. Turn it off with the "Check for updates" row on Overview. See [NETWORK.md](NETWORK.md).
+Once a day the launcher can look on GitHub for a newer release and show a link on the Overview tab. It sends nothing about you and only opens github.com. Turn it off with the "Check for updates" row under SETTINGS, LAUNCHER. See [NETWORK.md](NETWORK.md).
 
 ## If the game stops
 The launcher tells you in plain words what happened and offers:
