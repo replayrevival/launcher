@@ -37,7 +37,7 @@ The launcher cannot know what the running game can change on the fly. Proposal, 
 | render_scale, upscale, anisotropy, mip_bias, render_threads | after restart |
 | width, height, mode, display | after restart (window mode may become "now" later) |
 | enhance.* unlocks, and the "red" cheats | next match |
-| enhance.cheat_invulnerable_p1, _invulnerable_com, _super_damage_com | now (checked mid-match on build c483/c484) |
+| enhance.cheat_invulnerable_p1, _invulnerable_com, _super_damage_com | now (checked mid-match on build c483/c484/c485) |
 | Button prompts | now |
 | input remapping, dead zone, rumble | now |
 
