@@ -95,8 +95,10 @@ The game itself is in its own repository: **[replayrevival/ste-recomp](https://g
 | *Game, Video: resolution, widescreen, draw distance.* | *Saves: backups with Restore.* |
 | ![Enhancements](docs/screenshots/0.4.4_launcher_enhancements_1920x1080.png) | ![Settings, Launcher](docs/screenshots/0.4.4_launcher_launcher_1920x1080.png) |
 | *Game, Enhancements: the G:STEM-inspired options and their credit.* | *Settings, Launcher: UI size, TV mode, backups.* |
-| ![Feedback](docs/screenshots/0.4.4_launcher_feedback_1920x1080.png) | ![Controllers with PlayStation pictures](docs/screenshots/archive/0.2.3/0.2.3_launcher_controllers_playstation.png) |
-| *Feedback: a small report you send yourself.* | *Controllers with PlayStation pictures (older look).* |
+| ![Feedback](docs/screenshots/0.4.4_launcher_feedback_1920x1080.png) | ![The overlay Cheats menu: three switches apply now, two from the next match](docs/screenshots/0.4.4_overlay_cheats_1920x1080.png) |
+| *Feedback: a small report you send yourself.* | *The in-game menu's Cheats: three apply now, two from the next match (shown over the launcher).* |
+| ![Controllers with PlayStation pictures](docs/screenshots/archive/0.2.3/0.2.3_launcher_controllers_playstation.png) | |
+| *Controllers with PlayStation pictures (older look).* | |
 | ![The in-game menu](docs/screenshots/0.1.6_ingame_menu_paused.png) | ![Choosing a mod in the built-in file browser](docs/screenshots/mod_browser_zip.png) |
 | *The same screens inside the game (Back+Start or F1; older look).* | *The built-in file browser (older look).* |
 
