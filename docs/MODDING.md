@@ -261,6 +261,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 |---|---|---|---|---|
 | Render scale | Lower is faster, upscaled with FSR 1.0 | 100%, 85%, 75%, 67%, 50% | `ste_video.ini` `[video]` `render_scale` |  |
 | Sharpening | Crisper picture (contrast adaptive sharpening). Off is the original look. (shown only when the game reports `cas`) | Off, Low, Medium, High | `ste_video.ini` `[video]` `cas` | `0` |
+| Anti-aliasing | Smooths jagged edges (SMAA). Off is the original look. (shown only when the game reports `aa`) | Off, SMAA | `ste_video.ini` `[video]` `aa` | `off` |
 | Texture filtering | Sharper surfaces at an angle | Off, 2x, 4x, 8x, 16x | `ste_video.ini` `[video]` `anisotropy` | `0` |
 | Texture detail | Sharper textures at a distance. Too sharp can shimmer. | Original, Sharper, Sharpest | `ste_video.ini` `[video]` `mip_bias` | `0` |
 | Draw distance | Stops distant objects from vanishing | Original, 2x, 4x, Unlimited | `ste_video.ini` `[video]` `draw_distance` | `1` |

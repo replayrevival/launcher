@@ -4,6 +4,6 @@ LAUNCHER
 - If the launcher cannot start, it now says why in a message box. Before, it closed without a word (for example when run from inside the zip).
 - It says so when it cannot write to its own folder (for example under Program Files).
 - Before the first start of the game it checks for free space: the game's hard disk for saves takes about 5.3 GB, so keep about 6 GB free. README.txt says this too.
-- New settings, both applied at once from the in-game menu: Sharpening (Graphics) and an FPS counter (Interface).
+- New settings, applied at once from the in-game menu: Sharpening and Anti-aliasing (SMAA) under Graphics, and an FPS counter under Interface.
 - The Photo mode button and settings are back (0.4.4 hid them by mistake).
 - The Video page is now three pages, Display, Graphics and Interface, in the launcher and in the in-game menu.

@@ -58,7 +58,7 @@ Picking a preset sets many rows at once; you can still change single rows afterw
 
 ## Settings
 - **DISPLAY**: resolution (starts at your screen's own, ultrawide included), display (which monitor), window / borderless window / fullscreen (borderless, covers the whole screen) / exclusive fullscreen (advanced), gameplay view ("Original (4:3)" or "Fit my screen"; menus always stay 4:3), frame limit, V-Sync (on by default) and variable refresh rate (needs FreeSync/G-Sync switched on in your driver).
-- **GRAPHICS**: render scale and upscaling, sharpening, texture filtering, draw distance, fog and field of view.
+- **GRAPHICS**: render scale and upscaling, sharpening, anti-aliasing, texture filtering, draw distance, fog and field of view.
 - **INTERFACE**: the game's volume, whether the mouse pointer hides itself (Auto, always hidden or always shown), an FPS counter and button prompts. Volume and pointer are your own choices: the presets do not change them.
 - **ENHANCEMENTS**: unlock options (all monsters, cities, challenges, gallery), cheats, and gameplay tweaks. These are off in ORIGINAL.
 

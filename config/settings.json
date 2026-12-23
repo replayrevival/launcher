@@ -29,6 +29,7 @@
     "video.hd_art_roofs": {"s": "video", "k": "hd_art_roofs", "d": "1"},
     "video.hd_art_billboards": {"s": "video", "k": "hd_art_billboards", "d": "1"},
     "video.cas": {"s": "video", "k": "cas", "d": "0"},
+    "video.aa": {"s": "video", "k": "aa", "d": "off"},
     "video.show_fps": {"s": "video", "k": "show_fps", "d": "0"},
     "audio.master_volume": {"f": "video", "s": "audio", "k": "master_volume", "d": "100"},
     "window.hide_cursor": {"f": "video", "s": "window", "k": "hide_cursor", "d": "auto"},
@@ -152,6 +153,10 @@
          {"label": "Low", "set": {"video.cas": "0.25"}},
          {"label": "Medium", "set": {"video.cas": "0.5"}},
          {"label": "High", "set": {"video.cas": "0.8"}}]},
+      {"id": "aa", "needs": "aa", "apply": "now", "label": "Anti-aliasing", "hint": "Smooths jagged edges (SMAA). Off is the original look.",
+       "choices": [
+         {"label": "Off", "set": {"video.aa": "off"}},
+         {"label": "SMAA", "set": {"video.aa": "smaa"}}]},
       {"id": "aniso", "label": "Texture filtering", "hint": "Sharper surfaces at an angle",
        "choices": [
          {"label": "Off", "set": {"video.anisotropy": "0"}},
