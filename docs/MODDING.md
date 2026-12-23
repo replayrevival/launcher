@@ -281,6 +281,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 | Volume | The game's overall volume. | 100%, 90%, 80%, 70%, 60%, 50%, 40%, 30%, 20%, 10%, 0% (mute) | `ste_video.ini` `[audio]` `master_volume` | `100` |
 | Mouse pointer | Auto hides it after 3 seconds without movement. | Auto, Always hidden, Always shown | `ste_video.ini` `[window]` `hide_cursor` | `auto` |
 | FPS counter | Shows the frame rate on screen. (shown only when the game reports `show_fps`) | ON / OFF | `ste_video.ini` `[video]` `show_fps` | `0` |
+| Skip intros | Skips videos when the game starts. Legal screens always play. (shown only when the game reports `skip_intros`) | Off, Logos only, Logos and intro | `ste_video.ini` `[video]` `skip_intros` | `off` |
 | Button prompts | Which button names the game and this launcher show. | Auto (match my controller), Xbox, Original Xbox (Black and White), PlayStation | `ste_enhance.ini` `[input]` `button_prompts` | `auto` |
 
 ### Enhancements

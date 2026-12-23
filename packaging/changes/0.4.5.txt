@@ -6,4 +6,6 @@ LAUNCHER
 - Before the first start of the game it checks for free space: the game's hard disk for saves takes about 5.3 GB, so keep about 6 GB free. README.txt says this too.
 - New settings, applied at once from the in-game menu: Sharpening and Anti-aliasing (SMAA) under Graphics, and an FPS counter under Interface.
 - The Photo mode button and settings are back (0.4.4 hid them by mistake).
+- Photo mode now stops the fight while you take pictures.
+- New: Skip intros (Interface): skip the logos, or the logos and the opening video, when the game starts.
 - The Video page is now three pages, Display, Graphics and Interface, in the launcher and in the in-game menu.
