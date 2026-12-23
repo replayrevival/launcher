@@ -7,7 +7,7 @@ Not affiliated with or endorsed by Toho, Atari or Pipeworks. **You must own the 
 ## What you need
 - Windows 10 or 11, 64-bit, a graphics card with Direct3D 11.
 - Your own copy of the Xbox game: a disc image (`.iso`) or an extracted folder that contains `default.xbe`.
-- About 0.8 GB of free space if you use an `.iso` (it is unpacked once).
+- About 6 GB of free space on the drive you unzip to: the first run creates the emulated Xbox hard disk (the `saves` folder, about 5.3 GB). Your `.iso` is played as it is, read-only.
 - Windows "N" editions need Microsoft's Media Feature Pack.
 
 ## Install
