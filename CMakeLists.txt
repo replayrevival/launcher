@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 # Shown in the launcher; scripts/package.ps1 passes -DLAUNCHER_VERSION_STRING=<version> for releases.
-set(LAUNCHER_VERSION_STRING "0.1.3" CACHE STRING "Launcher version")
+set(LAUNCHER_VERSION_STRING "0.4.4.1" CACHE STRING "Launcher version")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 include(Deps)
 
