@@ -4,7 +4,7 @@ Pushing and publishing happen only with Miko's explicit go-ahead for that releas
 
 ## 1. Build and package
 1. Wait for the game session's `PROMOTED:` note (game repo `docs\NOTE_FOR_LAUNCHER_*.md`); take the exe from `ste-recomp\mission-l6\artifacts\` and check its version and SHA-256 against the note.
-2. `scripts\package.ps1 -Version X -GameExe <exe> -Out E:\GodzillaSTE\release -BuildDir <dir>`. Move old outputs of the same version to `release\_to_delete\` first (the script refuses to overwrite).
+2. `scripts\package.ps1 -Version X -GameExe <exe> -Out <local>\release -BuildDir <dir>`. Move old outputs of the same version to `release\_to_delete\` first (the script refuses to overwrite).
 3. Smoke-test an unzipped copy in a new scratch folder: each Button prompts value starts the game, no console window, `--game-console` works, no `[CRASH]`, nothing written outside the package and its data folder.
 3b. Overlay (when the package has `ste_overlay.dll`): `scripts\smoke_overlay.ps1 -Pkg <unzipped package> -Game <extracted game folder>` (Back+Start chord opens it, a setting applies live, Return to launcher exits with code 20; the pad script must press at 60 s or later). Guide and F1 are keys the game reads: check by hand once.
 4. Write the release notes (`RELEASE_NOTES-vX.md`): what's new, known issues, source links, SHA-256 of the zip and of the game exe. Keep DRAFT until the tests Miko names are done.
@@ -31,7 +31,7 @@ Pushing and publishing happen only with Miko's explicit go-ahead for that releas
 - Release notes have no leftover DRAFT marks; the zip's SHA-256 in the notes matches the file.
 
 ## 3c. Release media (standing rule, every release; Miko 2026-11-17)
-For every release make a **trailer** (16:9, 60 to 90 s, 1080p60), a **Short** (9:16, 1080x1920, 60 fps, 30 to 45 s, under 60 s) and a **thumbnail** (1280x720) for the Replay Revival channel (https://www.youtube.com/@ReplayRevivalGames), each with a `.txt` (title, description, tags, pinned comment; the description has the download link and the disclaimer: unofficial fan project, no game files, you need your own copy). Output: `E:\GodzillaSTE\release\media\<version>\`. Miko reviews and makes them public. Uploading (as PRIVATE only) happens only with Miko's explicit go-ahead for that release, see 3d.
+For every release make a **trailer** (16:9, 60 to 90 s, 1080p60), a **Short** (9:16, 1080x1920, 60 fps, 30 to 45 s, under 60 s) and a **thumbnail** (1280x720) for the Replay Revival channel (https://www.youtube.com/@ReplayRevivalGames), each with a `.txt` (title, description, tags, pinned comment; the description has the download link and the disclaimer: unofficial fan project, no game files, you need your own copy). Output: `<local>\<version>\`. Miko reviews and makes them public. Uploading (as PRIVATE only) happens only with Miko's explicit go-ahead for that release, see 3d.
 1. Ask the game session for clips (`docs\MEDIA_CLIPS_REQUEST.md`; for the first one after a PROMOTED note) and put them in `media\<version>\clips\` with a `CLIPS.txt`.
 2. Copy `scripts\media\manifest.example.json` to `media\<version>\manifest.json`, set clip names and start times, write the release-specific beats and the "what's new" text. Every caption must be true for that release (it says what the release notes say).
 3. `python scripts\media\make_media.py media\<version>\manifest.json --draft` (fast 540p check), look at frames of every scene, then without `--draft` (1080p60 and 4K60 trailer, Short, thumbnail, chapters, audio stem, `.txt`). Check: no personal text on screen, no game logos or game files (rendered footage only), loudness about -18 LUFS (trailer) so a music track can be added, Short under 60 s and the first 2 s are the hook.
@@ -46,7 +46,7 @@ For every release make a **trailer** (16:9, 60 to 90 s, 1080p60), a **Short** (9
 - **Holding uploads:** when Miko says to hold the video upload, publish nothing to YouTube; if videos were already uploaded, leave them private and upload the fixed versions as new private videos for her to swap.
 
 ## 3d. Upload the media to YouTube as private (only with Miko's explicit go-ahead for that release)
-`scripts\youtube_upload.py` (YouTube Data API v3, scope `youtube.upload` only; always private/unlisted, never public). Venv `F:\launcher_smoke\venv_youtube` (google-api-python-client, google-auth-oauthlib; recreate with `python -m venv` + `pip install google-api-python-client google-auth-oauthlib` if missing). OAuth client `E:\GodzillaSTE\secrets\youtube_client_secret.json`, token `E:\GodzillaSTE\secrets\youtube_token.json`; `secrets\` stays out of every repo (in both `.gitignore` files); never copy or print them.
+`scripts\youtube_upload.py` (YouTube Data API v3, scope `youtube.upload` only; always private/unlisted, never public). Venv `<local>\venv_youtube` (google-api-python-client, google-auth-oauthlib; recreate with `python -m venv` + `pip install google-api-python-client google-auth-oauthlib` if missing). OAuth client `<local>\youtube_client_secret.json`, token `<local>\youtube_token.json`; `secrets\` stays out of every repo (in both `.gitignore` files); never copy or print them.
 `<venv>\Scripts\python.exe scripts\youtube_upload.py --video <trailer 2160p60 mp4> --text <trailer .txt> --thumb <thumbnail.jpg>` then the same for the Short (no thumb). Use `--dry-run` first (checks title <= 100 characters). The first run opens a browser: tell Miko to sign in and approve. The upload scope cannot pin comments, so Miko pins the PINNED COMMENT in Studio; if the thumbnail is refused (channel not verified) she sets it in Studio. Report the links; Miko reviews and makes the videos public.
 
 ## 4. Publish (only after the explicit go-ahead)
@@ -65,7 +65,7 @@ For every release make a **trailer** (16:9, 60 to 90 s, 1080p60), a **Short** (9
 - The game session reports every change to a format, tool, ini key or mod behaviour; fold it into the guide.
 
 ## Media reuse (Miko, 2026-11-20, standing)
-- Build the trailer and Short mainly from the clip library: `E:\GodzillaSTE\release\media\CLIP_LIBRARY.md` indexes every earlier recording (file, what it shows, version, length, smoothness result, safe for Shorts yes/no). Copy the previous release's `manifest.json`, swap the "What's new" beat and the version text, keep the rest.
+- Build the trailer and Short mainly from the clip library: `<local>\CLIP_LIBRARY.md` indexes every earlier recording (file, what it shows, version, length, smoothness result, safe for Shorts yes/no). Copy the previous release's `manifest.json`, swap the "What's new" beat and the version text, keep the rest.
 - Ask the game session to record only footage of what is NEW in the release (one or two short clips). Do not request a full new set.
 - Render once, run `check_clip.py` once. Media is a small part of the release, not a big render job.
 - After new clips arrive, run `python scripts\media\make_clip_library.py` (cached; only new clips are checked) so the index stays current. Clips marked DO NOT USE (for example the draw-distance clips) stay out.
