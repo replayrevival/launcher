@@ -30,6 +30,7 @@ param(
     [string]$ToolsMods,                               # folder with iso_to_mod.py, bsf_edit.py, step_diff.py, pw_bundle.py, bio_ui.py, solo_ui.py, texlib.py (+ build_biollante.py, build_solo_destruction.py) (the game project's mod tools); shipped as tools\mods
     [string]$EmbeddedPython,                          # python-3.15.2-embed-amd64.zip (python.org); shipped as tools\python so recipe mods can be built without Python installed
     [string]$BundledMods,                             # folder holding mod folders that ship in the download (installed once, switched OFF)
+    [string]$CapsReference,                           # capabilities.json of this build, only for game exes without STE_FEATURES (before c490)
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
@@ -72,6 +73,10 @@ if (-not $Previous) {
     $Previous = Get-ChildItem $Out -Directory -Filter "$Name-v*-alpha" -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
 }
+
+# capabilities.json is copied from the game exe's folder: a stale one hides launcher features (0.4.4 shipped without photo_mode).
+$capProblem = Test-Capabilities $GameExe (Join-Path (Split-Path $GameExe -Parent) 'capabilities.json') $CapsReference
+if ($capProblem) { Fail $capProblem }
 
 # ---- build
 if (-not $NoBuild) {

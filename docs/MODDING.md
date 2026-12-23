@@ -260,6 +260,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 | Option (launcher and in-game menu) | What it does | Values | Setting in the ini file | Default |
 |---|---|---|---|---|
 | Render scale | Lower is faster, upscaled with FSR 1.0 | 100%, 85%, 75%, 67%, 50% | `ste_video.ini` `[video]` `render_scale` |  |
+| Sharpening | Crisper picture (contrast adaptive sharpening). Off is the original look. (shown only when the game reports `cas`) | Off, Low, Medium, High | `ste_video.ini` `[video]` `cas` | `0` |
 | Texture filtering | Sharper surfaces at an angle | Off, 2x, 4x, 8x, 16x | `ste_video.ini` `[video]` `anisotropy` | `0` |
 | Texture detail | Sharper textures at a distance. Too sharp can shimmer. | Original, Sharper, Sharpest | `ste_video.ini` `[video]` `mip_bias` | `0` |
 | Draw distance | Stops distant objects from vanishing | Original, 2x, 4x, Unlimited | `ste_video.ini` `[video]` `draw_distance` | `1` |
@@ -278,6 +279,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 |---|---|---|---|---|
 | Volume | The game's overall volume. | 100%, 90%, 80%, 70%, 60%, 50%, 40%, 30%, 20%, 10%, 0% (mute) | `ste_video.ini` `[audio]` `master_volume` | `100` |
 | Mouse pointer | Auto hides it after 3 seconds without movement. | Auto, Always hidden, Always shown | `ste_video.ini` `[window]` `hide_cursor` | `auto` |
+| FPS counter | Shows the frame rate on screen. (shown only when the game reports `show_fps`) | ON / OFF | `ste_video.ini` `[video]` `show_fps` | `0` |
 | Button prompts | Which button names the game and this launcher show. | Auto (match my controller), Xbox, Original Xbox (Black and White), PlayStation | `ste_enhance.ini` `[input]` `button_prompts` | `auto` |
 
 ### Enhancements
@@ -353,7 +355,7 @@ Every key can also be set for one run with the environment variable `STE_<SECTIO
 
 ## What's changed for modders
 
-- **0.4.5**: no change to mod formats, recipes or tools. The Video page is now three pages, **Display**, **Graphics** and **Interface**, in the launcher and in the in-game menu; the ini keys are unchanged.
+- **0.4.5**: no change to mod formats, recipes or tools. The Video page is now three pages, **Display**, **Graphics** and **Interface**, in the launcher and in the in-game menu; the ini keys are unchanged. New rows: **Sharpening** (`video.cas`) and **FPS counter** (`video.show_fps`).
 - **0.4.4**: no change to mod formats, recipes or tools. The launcher's screens moved: the sections are along the top (Home, Game, Mods, Saves, Settings, Feedback); **Mods** is its own section, the settings rows of this guide are under **Game** (Video, Enhancements) and **Settings** (Controllers, Launcher). Your own mods are now part of the launcher's automatic saves backup (Saves page), and **Bring over my saves, settings and mods** copies them to a new install. The game moved to a newer runtime base; mods behave as before. Cheats in the in-game menu: invulnerable (you / computer) and super damage act at once, the two "red" cheats from the next match (`enhance.cheat_*` rows).
 - **0.4.1**: the Solo Destruction recipe also changes `ShellData\ControlRoom.bdl` (`builtin:solo_ui`, new tool `solo_ui.py`), so Solo Destruction and Biollante must be built with `prepare-stack`; the launcher does that for you. A changed bundled recipe replaces the installed one with the same id at the next launcher start (old copy to `_removed`).
 - **0.4.0**: one release for everything since 0.2.3. New: Biollante as a roster recipe mod (`ste.biollante`, three build formats `bsf-edit`, `text-edit`, `builtin`); several recipe mods on at once (`iso_to_mod.py prepare-stack`, `_built\_stack.json`, `CONFLICT` lines); the guide section "Add a monster to the roster" (extra select row, `bio_ui.py`, `build_biollante.py`); edit `order.json` without a byte-order mark. Also in this release: Solo Destruction (a recipe mod that ships switched off), photo mode (`[camera]` settings, PHOTO MODE button in the in-game menu), the launcher builds script mods for you with an embedded Python in `tools\python`, "Mods that are built on your PC" and "Make a mod from a modified disc image or folder" walkthroughs. Recipe mods also work when you play from a disc image.

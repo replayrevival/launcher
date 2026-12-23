@@ -28,6 +28,8 @@
     "video.hd_art_ground": {"s": "video", "k": "hd_art_ground", "d": "1"},
     "video.hd_art_roofs": {"s": "video", "k": "hd_art_roofs", "d": "1"},
     "video.hd_art_billboards": {"s": "video", "k": "hd_art_billboards", "d": "1"},
+    "video.cas": {"s": "video", "k": "cas", "d": "0"},
+    "video.show_fps": {"s": "video", "k": "show_fps", "d": "0"},
     "audio.master_volume": {"f": "video", "s": "audio", "k": "master_volume", "d": "100"},
     "window.hide_cursor": {"f": "video", "s": "window", "k": "hide_cursor", "d": "auto"},
     "enhance.unlock_all_monsters": {"s": "enhance", "k": "unlock_all_monsters", "d": "0"},
@@ -63,7 +65,7 @@
     "enhance.seed_from_game_dir": {"s": "saves", "k": "seed_from_game_dir", "d": "0"}
   },
 
-  "ignore_for_preset": ["enhance.overlay_guide", "audio.master_volume", "window.hide_cursor", "video.width", "video.height", "video.mode", "video.display", "enhance.button_prompts",
+  "ignore_for_preset": ["enhance.overlay_guide", "audio.master_volume", "window.hide_cursor", "video.show_fps", "video.width", "video.height", "video.mode", "video.display", "enhance.button_prompts",
                         "video.hd_art", "video.hd_art_sky", "video.hd_art_ground", "video.hd_art_roofs", "video.hd_art_billboards"],
   "forced": {"video.menu_aspect": "pillar"},
   "migrate": {"video.aspect": {"stretch": "wide"}},
@@ -144,6 +146,12 @@
          {"label": "75%", "set": {"video.render_scale": "0.75", "video.upscale": "fsr1"}},
          {"label": "67%", "set": {"video.render_scale": "0.667", "video.upscale": "fsr1"}},
          {"label": "50%", "set": {"video.render_scale": "0.5", "video.upscale": "fsr1"}}]},
+      {"id": "cas", "needs": "cas", "apply": "now", "label": "Sharpening", "hint": "Crisper picture (contrast adaptive sharpening). Off is the original look.",
+       "choices": [
+         {"label": "Off", "set": {"video.cas": "0"}},
+         {"label": "Low", "set": {"video.cas": "0.25"}},
+         {"label": "Medium", "set": {"video.cas": "0.5"}},
+         {"label": "High", "set": {"video.cas": "0.8"}}]},
       {"id": "aniso", "label": "Texture filtering", "hint": "Sharper surfaces at an angle",
        "choices": [
          {"label": "Off", "set": {"video.anisotropy": "0"}},
@@ -202,6 +210,7 @@
          {"label": "Auto", "set": {"window.hide_cursor": "auto"}},
          {"label": "Always hidden", "set": {"window.hide_cursor": "always"}},
          {"label": "Always shown", "set": {"window.hide_cursor": "never"}}]},
+      {"id": "fps_show", "needs": "show_fps", "apply": "now", "type": "toggle", "label": "FPS counter", "hint": "Shows the frame rate on screen.", "on": {"video.show_fps": "1"}},
       {"id": "prompts", "apply": "match", "label": "Button prompts", "hint": "Which button names the game and this launcher show.",
        "choices": [
          {"label": "Auto (match my controller)", "set": {"enhance.button_prompts": "auto"}},
