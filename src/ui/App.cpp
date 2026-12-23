@@ -653,7 +653,11 @@ void App::play(bool original, bool borderless) {
     }
     // The first run creates the emulated Xbox hard disk (about 5.3 GB) in the game's saves folder: do not start into a full drive.
     if (!fs::exists(spec.workDir / "saves" / "Partition1.img", ec)) {
-        const auto room = fs::space(spec.workDir, ec);
+        auto room = fs::space(spec.workDir, ec);
+        if (const char* fake = std::getenv("LAUNCHER_TEST_FREE_BYTES"); fake && *fake) {  // testing only: pretend this much is free
+            room.available = std::strtoull(fake, nullptr, 10);
+            ec.clear();
+        }
         if (!ec && room.available < 6000000000ull) {
             showModal("Not enough free space",
                       "The first start creates the game's hard disk for saves, about 5.3 GB, in the folder the game is in. That drive has " +
