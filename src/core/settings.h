@@ -25,6 +25,7 @@ struct SettingRow {
 struct SettingPreset {
     std::string id, name, description;
     std::map<std::string, std::string> values;
+    bool graphicsOnly = false;  // sets and compares only the [video] keys
 };
 
 struct SettingKey {
@@ -77,6 +78,7 @@ public:
 
 private:
     std::optional<std::string> effective(const std::string& key) const;
+    static bool isGraphics(const SettingKey& k) { return k.file == "video" && k.section == "video"; }
     static bool sameValue(const std::optional<std::string>& a, const std::optional<std::string>& b);
 
     std::map<std::string, SettingKey> keys_;

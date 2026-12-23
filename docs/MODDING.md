@@ -321,7 +321,9 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 | Preset | What it does |
 |---|---|
 | ORIGINAL | Exactly how it looked on the console: original aspect, original draw distance, nothing extra. |
-| MAX | Widescreen, full resolution, unlimited draw distance, 16x filtering, and everything unlocked. |
+| ENHANCED | Widescreen, 2x draw distance, 16x texture filtering and anti-aliasing. |
+| REMASTERED | Widescreen, 4x draw distance, anti-aliasing and light sharpening. |
+| ULTRA | Widescreen, unlimited draw distance, anti-aliasing and light sharpening. |
 | LOW-END | 1080p output rendered at 720p and sharpened with FSR 1.0, for older PCs and handhelds. |
 
 Every key can also be set for one run with the environment variable `STE_<SECTION>_<KEY>` (see the game project's `docs/LAUNCHER_INTERFACE.md`). Off, or the first value, is the original game.

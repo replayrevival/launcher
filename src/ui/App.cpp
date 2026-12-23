@@ -1124,7 +1124,7 @@ std::string App::renderOverview() {
              "\" data-key=\"preset-" + p.id + "\"><span class=\"marker\"/>" + esc(p.name) + "</button>";
     h += "</div>";
     if (state_.firstStartNote)
-        h += "<div class=\"note\">Welcome. Your settings start on the <b>MAX</b> preset (widescreen, full resolution, everything unlocked). "
+        h += "<div class=\"note\">Welcome. Your settings start on the <b>ULTRA</b> preset (widescreen, full resolution, unlimited draw distance). "
              "Pick <b>ORIGINAL</b> for the game exactly as it was, or change single settings on the other tabs. Then press PLAY. "
              "Your game files are never changed.</div>";
     h += "<p id=\"preset-desc\" class=\"secondary\">" +

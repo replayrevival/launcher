@@ -73,27 +73,15 @@
   "migrate": {"video.aspect": {"stretch": "wide"}},
 
   "presets": [
-    {"id": "original", "name": "ORIGINAL",
-     "description": "Exactly how it looked on the console: original aspect, original draw distance, nothing extra.",
-     "values": {"video.vsync": "on"}},
-    {"id": "max", "name": "MAX",
-     "description": "Widescreen, full resolution, unlimited draw distance, 16x filtering, and everything unlocked.",
-     "values": {
-       "video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1",
-       "video.draw_distance": "unlimited", "video.fog_scale": "4", "video.fov_scale": "1", "video.fov_min_zoom": "0.7854",
-       "video.cull_margin": "1", "video.anisotropy": "16", "video.mip_bias": "0",
-       "enhance.unlock_all_monsters": "1", "enhance.unlock_all_cities": "1", "enhance.unlock_all_challenges": "1"}},
-    {"id": "low", "name": "LOW-END",
-     "description": "1080p output rendered at 720p and sharpened with FSR 1.0, for older PCs and handhelds.",
-     "values": {
-       "video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on",
-       "video.render_ahead": "1", "video.render_scale": "0.667", "video.upscale": "fsr1", "video.fsr_sharpness": "0.25",
-       "video.draw_distance": "2", "video.fog_scale": "1", "video.fov_scale": "1", "video.cull_margin": "1",
-       "video.anisotropy": "0", "video.mip_bias": "0", "video.render_threads": "2"}}
+    {"id": "original", "name": "ORIGINAL", "description": "Exactly how it looked on the console: original aspect, original draw distance, nothing extra.", "values": {"video.vsync": "on"}},
+    {"id": "enhanced", "name": "ENHANCED", "graphics_only": true, "description": "Widescreen, 2x draw distance, 16x texture filtering and anti-aliasing.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "2", "video.anisotropy": "16", "video.aa": "smaa"}},
+    {"id": "remastered", "name": "REMASTERED", "graphics_only": true, "description": "Widescreen, 4x draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "4", "video.fog_scale": "2", "video.anisotropy": "16", "video.aa": "smaa", "video.cas": "0.25"}},
+    {"id": "ultra", "name": "ULTRA", "graphics_only": true, "description": "Widescreen, unlimited draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "unlimited", "video.fog_scale": "4", "video.fov_scale": "1", "video.fov_min_zoom": "0.7854", "video.cull_margin": "1", "video.anisotropy": "16", "video.mip_bias": "0", "video.aa": "smaa", "video.cas": "0.25"}},
+    {"id": "low", "name": "LOW-END", "description": "1080p output rendered at 720p and sharpened with FSR 1.0, for older PCs and handhelds.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.render_scale": "0.667", "video.upscale": "fsr1", "video.fsr_sharpness": "0.25", "video.draw_distance": "2", "video.fog_scale": "1", "video.fov_scale": "1", "video.cull_margin": "1", "video.anisotropy": "0", "video.mip_bias": "0", "video.render_threads": "2"}}
   ],
 
   "env_by_preset": {
-    "max": {"STE_KELVIN_CULL": "2"},
+    "ultra": {"STE_KELVIN_CULL": "2"},
     "low": {"STE_KELVIN_CULL": "2", "STE_TEXPACKS": "0"}
   },
 

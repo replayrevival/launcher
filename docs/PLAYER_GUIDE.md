@@ -46,15 +46,17 @@ After that you land on the **Home** page: the game's banner with a big **PLAY** 
 
 ![Home](screenshots/0.4.4_launcher_home_1920x1080.png)
 
-The first time, settings start on **MAX**. Choose:
+The first time, settings start on **ULTRA**. Choose:
 
 | Preset | What it is |
 |---|---|
 | **ORIGINAL** | The game as it was on the console: 4:3, original draw distance, nothing extra. |
-| **MAX** | Widescreen, full resolution, unlimited draw distance, 16x texture filtering, everything unlocked. |
+| **ENHANCED** | Widescreen, 2x draw distance, 16x texture filtering, anti-aliasing. |
+| **REMASTERED** | 4x draw distance and clearer distance, plus light sharpening. |
+| **ULTRA** | Unlimited draw distance, clearest distance, anti-aliasing and light sharpening. |
 | **LOW-END** | Lighter settings for weak graphics cards. |
 
-Picking a preset sets many rows at once; you can still change single rows afterwards. Then press **PLAY**.
+ENHANCED, REMASTERED and ULTRA change graphics only: your unlocks and cheats stay as you set them. ORIGINAL turns them off. Picking a preset sets many rows at once; you can still change single rows afterwards. Then press **PLAY**.
 
 ## Settings
 - **DISPLAY**: resolution (starts at your screen's own, ultrawide included), display (which monitor), window / borderless window / fullscreen (borderless, covers the whole screen) / exclusive fullscreen (advanced), gameplay view ("Original (4:3)" or "Fit my screen"; menus always stay 4:3), frame limit, V-Sync (on by default) and variable refresh rate (needs FreeSync/G-Sync switched on in your driver).

@@ -56,6 +56,7 @@ bool Settings::loadSchema(const fs::path& path, std::string& err) {
             sp.id = p.at("id").get<std::string>();
             sp.name = p.at("name").get<std::string>();
             sp.description = p.value("description", "");
+            sp.graphicsOnly = p.value("graphics_only", false);
             for (auto& [k, v] : p.at("values").items()) sp.values[k] = v.get<std::string>();
             presets_.push_back(sp);
         }
@@ -272,7 +273,7 @@ std::string Settings::activePreset() const {
     for (auto& p : presets_) {
         bool match = true;
         for (auto& [id, k] : keys_) {
-            if (presetIgnore_.count(id)) continue;
+            if (presetIgnore_.count(id) || (p.graphicsOnly && !isGraphics(k))) continue;
             auto pv = p.values.find(id);
             auto pd = presetDefaults_.find(id);
             const std::optional<std::string> want = pv != p.values.end()   ? std::optional<std::string>(pv->second)
@@ -291,6 +292,9 @@ void Settings::applyPreset(const std::string& id) {
     std::map<std::string, std::string> keep;  // screen choices survive a preset change
     for (auto& k : presetIgnore_)
         if (auto it = values_.find(k); it != values_.end()) keep[k] = it->second;
+    if (p->graphicsOnly)  // unlocks, cheats and photo mode stay as the player set them
+        for (auto& [id, k] : keys_)
+            if (auto it = values_.find(id); it != values_.end() && !isGraphics(k)) keep[id] = it->second;
     values_.clear();
     for (auto& [k, v] : presetDefaults_) values_[k] = v;
     for (auto& [k, v] : p->values) values_[k] = v;
