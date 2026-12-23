@@ -289,6 +289,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 | Option (launcher and in-game menu) | What it does | Values | Setting in the ini file | Default |
 |---|---|---|---|---|
 | **UNLOCKS** |  | | | |
+| Unlock everything | All six unlocks below at once. Presets never change them. | ON / OFF | `ste_enhance.ini` `[enhance]` `unlock_all_monsters` | `0` |
 | Unlock all monsters | The full 18-monster Versus grid. Not written to your save. | ON / OFF | `ste_enhance.ini` `[enhance]` `unlock_all_monsters` | `0` |
 | Unlock all cities | Changes the city order. Not written to your save. | ON / OFF | `ste_enhance.ini` `[enhance]` `unlock_all_cities` | `0` |
 | Unlock all challenges | Not written to your save. | ON / OFF | `ste_enhance.ini` `[enhance]` `unlock_all_challenges` | `0` |
@@ -320,7 +321,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 
 | Preset | What it does |
 |---|---|
-| ORIGINAL | Exactly how it looked on the console: original aspect, original draw distance, nothing extra. |
+| ORIGINAL | Exactly how it looked on the console: original aspect, original draw distance. Your unlocks and cheats stay as you set them. |
 | ENHANCED | Widescreen, 2x draw distance, 16x texture filtering and anti-aliasing. |
 | REMASTERED | Widescreen, 4x draw distance, anti-aliasing and light sharpening. |
 | ULTRA | Widescreen, unlimited draw distance, anti-aliasing and light sharpening. |

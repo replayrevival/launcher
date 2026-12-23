@@ -8,5 +8,6 @@ LAUNCHER
 - The Photo mode button and settings are back (0.4.4 hid them by mistake).
 - Photo mode now stops the fight while you take pictures.
 - New: Skip intros (Interface): skip the logos, or the logos and the opening video, when the game starts.
-- New presets: ORIGINAL, ENHANCED, REMASTERED, ULTRA and LOW-END. ULTRA replaces MAX. The new graphics presets leave unlocks and cheats alone; new installs start on ULTRA with nothing unlocked (switch unlocks on under Enhancements).
+- New presets: ORIGINAL, ENHANCED, REMASTERED, ULTRA and LOW-END. ULTRA replaces MAX. Presets change video settings only and leave unlocks and cheats as you set them. New installs start on ENHANCED with nothing unlocked.
+- New: Unlock everything (Enhancements), one switch for all six unlocks.
 - The Video page is now three pages, Display, Graphics and Interface, in the launcher and in the in-game menu.

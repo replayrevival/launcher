@@ -73,10 +73,10 @@
   "migrate": {"video.aspect": {"stretch": "wide"}},
 
   "presets": [
-    {"id": "original", "name": "ORIGINAL", "description": "Exactly how it looked on the console: original aspect, original draw distance, nothing extra.", "values": {"video.vsync": "on"}},
-    {"id": "enhanced", "name": "ENHANCED", "graphics_only": true, "description": "Widescreen, 2x draw distance, 16x texture filtering and anti-aliasing.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "2", "video.anisotropy": "16", "video.aa": "smaa"}},
-    {"id": "remastered", "name": "REMASTERED", "graphics_only": true, "description": "Widescreen, 4x draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "4", "video.fog_scale": "2", "video.anisotropy": "16", "video.aa": "smaa", "video.cas": "0.25"}},
-    {"id": "ultra", "name": "ULTRA", "graphics_only": true, "description": "Widescreen, unlimited draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "unlimited", "video.fog_scale": "4", "video.fov_scale": "1", "video.fov_min_zoom": "0.7854", "video.cull_margin": "1", "video.anisotropy": "16", "video.mip_bias": "0", "video.aa": "smaa", "video.cas": "0.25"}},
+    {"id": "original", "name": "ORIGINAL", "description": "Exactly how it looked on the console: original aspect, original draw distance. Your unlocks and cheats stay as you set them.", "values": {"video.vsync": "on"}},
+    {"id": "enhanced", "name": "ENHANCED", "description": "Widescreen, 2x draw distance, 16x texture filtering and anti-aliasing.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "2", "video.anisotropy": "16", "video.aa": "smaa"}},
+    {"id": "remastered", "name": "REMASTERED", "description": "Widescreen, 4x draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "4", "video.fog_scale": "2", "video.anisotropy": "16", "video.aa": "smaa", "video.cas": "0.25"}},
+    {"id": "ultra", "name": "ULTRA", "description": "Widescreen, unlimited draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "unlimited", "video.fog_scale": "4", "video.fov_scale": "1", "video.fov_min_zoom": "0.7854", "video.cull_margin": "1", "video.anisotropy": "16", "video.mip_bias": "0", "video.aa": "smaa", "video.cas": "0.25"}},
     {"id": "low", "name": "LOW-END", "description": "1080p output rendered at 720p and sharpened with FSR 1.0, for older PCs and handhelds.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.render_scale": "0.667", "video.upscale": "fsr1", "video.fsr_sharpness": "0.25", "video.draw_distance": "2", "video.fog_scale": "1", "video.fov_scale": "1", "video.cull_margin": "1", "video.anisotropy": "0", "video.mip_bias": "0", "video.render_threads": "2"}}
   ],
 
@@ -219,6 +219,7 @@
     ],
     "enhance": [
       {"group": "UNLOCKS"},
+      {"id": "u_all", "apply": "match", "type": "toggle", "label": "Unlock everything", "hint": "All six unlocks below at once. Presets never change them.", "on": {"enhance.unlock_all_monsters": "1", "enhance.unlock_all_cities": "1", "enhance.unlock_all_challenges": "1", "enhance.unlock_gallery": "1", "enhance.unlock_final_wars": "1", "enhance.unlock_biollante": "1"}},
       {"id": "u_mon", "apply": "match", "type": "toggle", "label": "Unlock all monsters", "hint": "The full 18-monster Versus grid. Not written to your save.", "on": {"enhance.unlock_all_monsters": "1"}},
       {"id": "u_city", "apply": "match", "type": "toggle", "label": "Unlock all cities", "hint": "Changes the city order. Not written to your save.", "on": {"enhance.unlock_all_cities": "1"}},
       {"id": "u_chal", "apply": "match", "type": "toggle", "label": "Unlock all challenges", "hint": "Not written to your save.", "on": {"enhance.unlock_all_challenges": "1"}},

@@ -71,14 +71,14 @@ bool LauncherModel::load(std::string& err) {
         settings.save(settingsDir(), e3);
         state.save(statePath(), e3);
     }
-    // First run only: start from the ULTRA preset. "First run" means
+    // First run only: start from the ENHANCED preset. "First run" means
     // there are no settings files AND the marker is absent; once the marker exists, saved choices are only
     // ever read, never replaced by a preset.
     std::error_code ec;
     const fs::path marker = paths.dataDir / "settings_initialized";
     const bool anyIni = fs::exists(settingsDir() / Settings::fileName("video"), ec) || fs::exists(settingsDir() / Settings::fileName("enhance"), ec);
     if (!anyIni && !fs::exists(marker, ec)) {
-        applyPresetNoted("ultra");
+        applyPresetNoted("enhanced");
         std::string e2;
         settings.save(settingsDir(), e2);
         state.firstStartNote = true;

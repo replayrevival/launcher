@@ -25,7 +25,6 @@ struct SettingRow {
 struct SettingPreset {
     std::string id, name, description;
     std::map<std::string, std::string> values;
-    bool graphicsOnly = false;  // sets and compares only the [video] keys
 };
 
 struct SettingKey {

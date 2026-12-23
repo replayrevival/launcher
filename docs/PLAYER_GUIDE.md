@@ -46,7 +46,7 @@ After that you land on the **Home** page: the game's banner with a big **PLAY** 
 
 ![Home](screenshots/0.4.4_launcher_home_1920x1080.png)
 
-The first time, settings start on **ULTRA**. Choose:
+The first time, settings start on **ENHANCED**. Choose:
 
 | Preset | What it is |
 |---|---|
@@ -56,13 +56,13 @@ The first time, settings start on **ULTRA**. Choose:
 | **ULTRA** | Unlimited draw distance, clearest distance, anti-aliasing and light sharpening. |
 | **LOW-END** | Lighter settings for weak graphics cards. |
 
-ENHANCED, REMASTERED and ULTRA change graphics only: your unlocks and cheats stay as you set them. ORIGINAL turns them off. Picking a preset sets many rows at once; you can still change single rows afterwards. Then press **PLAY**.
+Presets change video settings only: your unlocks and cheats stay as you set them. Picking a preset sets many rows at once; you can still change single rows afterwards. Then press **PLAY**.
 
 ## Settings
 - **DISPLAY**: resolution (starts at your screen's own, ultrawide included), display (which monitor), window / borderless window / fullscreen (borderless, covers the whole screen) / exclusive fullscreen (advanced), gameplay view ("Original (4:3)" or "Fit my screen"; menus always stay 4:3), frame limit, V-Sync (on by default) and variable refresh rate (needs FreeSync/G-Sync switched on in your driver).
 - **GRAPHICS**: render scale and upscaling, sharpening, anti-aliasing, texture filtering, draw distance, fog and field of view.
 - **INTERFACE**: the game's volume, whether the mouse pointer hides itself (Auto, always hidden or always shown), an FPS counter, skipping the start-up videos and button prompts. Volume and pointer are your own choices: the presets do not change them.
-- **ENHANCEMENTS**: unlock options (all monsters, cities, challenges, gallery), cheats, and gameplay tweaks. These are off in ORIGINAL.
+- **ENHANCEMENTS**: unlock options (all monsters, cities, challenges, gallery), cheats, and gameplay tweaks. All off until you switch them on; presets do not change them. **Unlock everything** switches all six unlocks at once.
 
 ![Video tab](screenshots/0.4.4_launcher_video_1920x1080.png)
 
