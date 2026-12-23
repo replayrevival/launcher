@@ -482,7 +482,8 @@ void App::act(const std::string& action, const std::string& arg) {
         step_ = SetupStep::Choose;
         render();
     } else if (action == "tab") {
-        static const struct { const char* n; Tab t; } tabs[] = {{"home", Tab::Home}, {"overview", Tab::Overview}, {"video", Tab::Video},
+        static const struct { const char* n; Tab t; } tabs[] = {{"home", Tab::Home}, {"overview", Tab::Overview}, {"display", Tab::Display},
+            {"graphics", Tab::Graphics}, {"interface", Tab::Interface},
             {"enhance", Tab::Enhance}, {"mods", Tab::Mods}, {"controllers", Tab::Controllers}, {"launcher", Tab::Launcher}, {"saves", Tab::Saves},
             {"feedback", Tab::Feedback}
             };
@@ -649,6 +650,17 @@ void App::play(bool original, bool borderless) {
                   "Choose it again to carry on.",
                   state_.gamePath);
         return;
+    }
+    // The first run creates the emulated Xbox hard disk (about 5.3 GB) in the game's saves folder: do not start into a full drive.
+    if (!fs::exists(spec.workDir / "saves" / "Partition1.img", ec)) {
+        const auto room = fs::space(spec.workDir, ec);
+        if (!ec && room.available < 6000000000ull) {
+            showModal("Not enough free space",
+                      "The first start creates the game's hard disk for saves, about 5.3 GB, in the folder the game is in. That drive has " +
+                          gbText(room.available) + " free. Free some space, or move the whole folder to another drive, then press PLAY again.",
+                      pathToUtf8(spec.workDir));
+            return;
+        }
     }
     std::string err;
     if (!game_.start(spec, err)) {
@@ -851,7 +863,7 @@ bool App::elementCenter(const std::string& key, const std::string& part, float& 
 const std::vector<App::Section>& App::sections() {
     static const std::vector<Section> s = {
         {"home", "HOME", {{"home", "HOME", Tab::Home}}},
-        {"overview", "GAME", {{"overview", "OVERVIEW", Tab::Overview}, {"video", "VIDEO", Tab::Video}, {"enhance", "ENHANCEMENTS", Tab::Enhance}}},
+        {"overview", "GAME", {{"overview", "OVERVIEW", Tab::Overview}, {"display", "DISPLAY", Tab::Display}, {"graphics", "GRAPHICS", Tab::Graphics}, {"interface", "INTERFACE", Tab::Interface}, {"enhance", "ENHANCEMENTS", Tab::Enhance}}},
         {"mods", "MODS", {{"mods", "MODS", Tab::Mods}}},
         {"saves", "SAVES", {{"saves", "SAVES", Tab::Saves}}},
         {"controllers", "SETTINGS", {{"controllers", "CONTROLLERS", Tab::Controllers}, {"launcher", "LAUNCHER", Tab::Launcher}}},
@@ -1083,7 +1095,9 @@ std::string App::renderMain() {
     switch (tab_) {
         case Tab::Home: h += renderHome(); break;
         case Tab::Overview: h += renderOverview(); break;
-        case Tab::Video: h += renderRows("video"); break;
+        case Tab::Display: h += renderRows("display"); break;
+        case Tab::Graphics: h += renderRows("graphics"); break;
+        case Tab::Interface: h += renderRows("interface"); break;
         case Tab::Enhance: h += "<p class=\"secondary\">All off by default. Off is the original game.</p>" + renderRows("enhance"); break;
         case Tab::Controllers: h += renderControllers(); break;
         case Tab::Launcher: h += renderLauncher(); break;

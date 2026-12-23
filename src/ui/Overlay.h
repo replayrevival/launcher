@@ -68,7 +68,7 @@ public:
     void ProcessEvent(Rml::Event& ev) override;
 
 private:
-    enum class Screen { Main, Video, Enhance, Controls, ConfirmLauncher, ConfirmQuit };
+    enum class Screen { Main, Display, Graphics, Interface, Enhance, Controls, ConfirmLauncher, ConfirmQuit };
     void go(Screen s);
     void renderScreen();
     void renderHints();

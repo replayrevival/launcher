@@ -173,14 +173,14 @@ void Overlay::handleNav(NavAction a) {
         }
         return;
     }
-    if ((a == NavAction::PrevTab || a == NavAction::NextTab) && !listening()) {  // LB / RB: Video <-> Enhancements <-> Controllers
-        static const Screen tabs[] = {Screen::Video, Screen::Enhance, Screen::Controls};
+    if ((a == NavAction::PrevTab || a == NavAction::NextTab) && !listening()) {  // LB / RB: Display <-> Graphics <-> Interface <-> Enhancements <-> Controllers
+        static const Screen tabs[] = {Screen::Display, Screen::Graphics, Screen::Interface, Screen::Enhance, Screen::Controls};
         int i = -1;
-        for (int k = 0; k < 3; ++k) if (tabs[k] == screen_) i = k;
+        for (int k = 0; k < 5; ++k) if (tabs[k] == screen_) i = k;
         const int dir = a == NavAction::NextTab ? +1 : -1;
-        if (i < 0) i = dir > 0 ? -1 : 3;  // from the main menu or a confirm page: first / last tab
+        if (i < 0) i = dir > 0 ? -1 : 5;  // from the main menu or a confirm page: first / last tab
         const int n = i + dir;
-        if (n >= 0 && n < 3) go(tabs[n]);  // no wrap: the ends stay put
+        if (n >= 0 && n < 5) go(tabs[n]);  // no wrap: the ends stay put
         return;
     }
     if (a == NavAction::Back) {
@@ -217,7 +217,9 @@ void Overlay::act(const std::string& action, const std::string& arg) {
         if (cb_.applySetting) cb_.applySetting("camera.open_photo_mode", "1");
         hide();
     } else if (action == "ov-go") {
-        go(arg == "video" ? Screen::Video
+        go(arg == "display" ? Screen::Display
+           : arg == "graphics" ? Screen::Graphics
+           : arg == "interface" ? Screen::Interface
            : arg == "enhance" ? Screen::Enhance
            : arg == "controls" ? Screen::Controls
            : arg == "launcher" ? Screen::ConfirmLauncher
@@ -281,7 +283,7 @@ void Overlay::step(const std::string& id, int dir) {
 
 void Overlay::notifyGame(const std::string& rowId) {
     if (!cb_.applySetting) return;
-    for (const char* page : {"video", "enhance", "controls"})
+    for (const char* page : {"display", "graphics", "interface", "enhance", "controls"})
         for (auto& row : model_->settings.page(page)) {
             if (row.id != rowId) continue;
             std::set<std::string> keys;
@@ -317,7 +319,7 @@ void Overlay::restoreFocus(const std::string& key) {
 void Overlay::go(Screen s) {
     screen_ = s;
     {   // one log line per page change: the smoke tests (a pad-only run) read it
-        static const char* names[] = {"main", "video", "enhance", "controls", "confirm-launcher", "confirm-quit"};
+        static const char* names[] = {"main", "display", "graphics", "interface", "enhance", "controls", "confirm-launcher", "confirm-quit"};
         std::fprintf(stderr, "[OVERLAY] page %s\n", names[int(s)]);
         std::fflush(stderr);
     }
@@ -335,11 +337,14 @@ void Overlay::renderScreen() {
     switch (screen_) {
         case Screen::Main:
             title = "PAUSED";
-            h = "<div class=\"ov-menu\">" + navButton("RESUME", "ov-resume", "", "ov-resume", true) + navButton("VIDEO", "ov-go", "video", "ov-video") +
+            h = "<div class=\"ov-menu\">" + navButton("RESUME", "ov-resume", "", "ov-resume", true) + navButton("DISPLAY", "ov-go", "display", "ov-display") +
+                navButton("GRAPHICS", "ov-go", "graphics", "ov-graphics") + navButton("INTERFACE", "ov-go", "interface", "ov-interface") +
                 navButton("ENHANCEMENTS", "ov-go", "enhance", "ov-enhance") + navButton("CONTROLLERS", "ov-go", "controls", "ov-controls") + photoButton() +
                 navButton("RETURN TO LAUNCHER", "ov-go", "launcher", "ov-launcher") + navButton("QUIT GAME", "ov-go", "quit", "ov-quit", false, "danger") + "</div>";
             break;
-        case Screen::Video: title = "VIDEO"; h = views::settingsRows(*model_, "video", true, &applied_); break;
+        case Screen::Display: title = "DISPLAY"; h = views::settingsRows(*model_, "display", true, &applied_); break;
+        case Screen::Graphics: title = "GRAPHICS"; h = views::settingsRows(*model_, "graphics", true, &applied_); break;
+        case Screen::Interface: title = "INTERFACE"; h = views::settingsRows(*model_, "interface", true, &applied_); break;
         case Screen::Enhance: title = "ENHANCEMENTS"; h = views::settingsRows(*model_, "enhance", true, &applied_); break;
         case Screen::Controls:
             title = "CONTROLLERS";
@@ -353,10 +358,10 @@ void Overlay::renderScreen() {
             break;
     }
     if (auto* t = doc_->GetElementById("ov-title")) {
-        const bool tabbed = screen_ == Screen::Video || screen_ == Screen::Enhance || screen_ == Screen::Controls;
+        const bool tabbed = screen_ >= Screen::Display && screen_ <= Screen::Controls;
         std::string html = views::esc(title);
-        if (tabbed) {  // the three pages as a visible strip; LB / RB moves along it
-            const struct { Screen s; const char* name; } t3[] = {{Screen::Video, "VIDEO"}, {Screen::Enhance, "ENHANCEMENTS"}, {Screen::Controls, "CONTROLLERS"}};
+        if (tabbed) {  // the pages as a visible strip; LB / RB moves along it
+            const struct { Screen s; const char* name; } t3[] = {{Screen::Display, "DISPLAY"}, {Screen::Graphics, "GRAPHICS"}, {Screen::Interface, "INTERFACE"}, {Screen::Enhance, "ENHANCEMENTS"}, {Screen::Controls, "CONTROLLERS"}};
             html = "";
             for (auto& x : t3) html += std::string("<span class=\"ov-tab") + (x.s == screen_ ? " on" : "") + "\">" + x.name + "</span>";
         }
@@ -386,7 +391,7 @@ void Overlay::renderHints() {
         if (auto* g = doc_->GetElementById("hint-group")) g->SetInnerRML("<div class=\"hint\"><span class=\"key\">Press the new button</span><span>Esc or wait to cancel</span></div>");
         return;
     }
-    const bool tabbed = screen_ == Screen::Video || screen_ == Screen::Enhance || screen_ == Screen::Controls;
+    const bool tabbed = screen_ >= Screen::Display && screen_ <= Screen::Controls;
     std::string tabsHtml;
     if (tabbed) {
         if (h.tabsG.empty()) tabsHtml = "<span class=\"key\">" + views::esc(h.tabs) + "</span>";

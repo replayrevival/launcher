@@ -138,6 +138,29 @@ void auditNav(Rml::Context* ctx, Rml::ElementDocument* doc, Navigation& nav, con
                  focusOk ? "ok" : "MISSING", seen.size(), missing.empty() ? "" : ", UNREACHABLE: ", missing.c_str());
 }
 
+// The release build has no console, so a start-up failure must be shown, or a double-click just does nothing.
+// LAUNCHER_NO_DIALOG=1 (scripted tests) keeps it on stderr only.
+int startupFailed(const std::string& what) {
+    std::fprintf(stderr, "%s\n", what.c_str());
+    const char* quiet = std::getenv("LAUNCHER_NO_DIALOG");
+    if (!(quiet && *quiet)) {
+        const std::string msg = what + "\n\nIf you started it from inside the zip file, unzip the whole download into a folder first, "
+                                       "then run launcher.exe from that folder.";
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "The launcher could not start", msg.c_str(), nullptr);
+    }
+    return 1;
+}
+
+// Portable installs keep everything next to the program: say so at once when that folder cannot be written (Program Files).
+bool canWriteTo(const fs::path& dir) {
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    const fs::path probe = dir / "write_test.tmp";
+    bool ok = false;
+    if (std::FILE* f = _wfopen(probe.c_str(), L"wb")) { ok = std::fclose(f) == 0; fs::remove(probe, ec); }
+    return ok;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -145,8 +168,7 @@ int main(int argc, char** argv) {
 
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD)) {
-        std::fprintf(stderr, "Could not start SDL: %s\n", SDL_GetError());
-        return 1;
+        return startupFailed(std::string("Could not start SDL: ") + SDL_GetError());
     }
 
     const char* base = SDL_GetBasePath();
@@ -154,26 +176,26 @@ int main(int argc, char** argv) {
 
     Profile profile;
     std::string err;
-    if (!loadProfile(pathToUtf8(exeDir / "config" / "profile.json"), profile, err)) {
-        std::fprintf(stderr, "%s\n", err.c_str());
-        return 1;
-    }
+    if (!loadProfile(pathToUtf8(exeDir / "config" / "profile.json"), profile, err)) return startupFailed(err);
 
     const char* pref = SDL_GetPrefPath("recomp-launcher", profile.gameId.c_str());
     App::Paths paths{exeDir, dataDir(exeDir, pref ? fs::path(pref) : exeDir / "data")};
 
+    if (!canWriteTo(paths.dataDir))
+        return startupFailed("The launcher cannot write to its folder. Unzip the whole download somewhere you own, such as a Games folder "
+                             "(not Program Files), and run it from there.");
+
     auto backend = UiBackend::createGL3();
     if (!backend->init((profile.gameTitle + " launcher").c_str(), args.width, args.height, err)) {
-        std::fprintf(stderr, "%s\n", err.c_str());
+        const int rc = startupFailed(err + "\n\nThe launcher needs a graphics driver with OpenGL 3.3. Updating the graphics driver may help.");
         SDL_Quit();
-        return 1;
+        return rc;
     }
 
     Rml::SetSystemInterface(backend->systemInterface());
     Rml::SetRenderInterface(backend->renderInterface());
     if (!Rml::Initialise()) {
-        std::fprintf(stderr, "Could not start the UI library\n");
-        return 1;
+        return startupFailed("Could not start the UI library");
     }
     registerDecorators();
 
@@ -193,8 +215,7 @@ int main(int argc, char** argv) {
 
     Rml::ElementDocument* doc = ctx->LoadDocument(pathToUtf8(exeDir / "ui" / "rml" / "main.rml"));
     if (!doc) {
-        std::fprintf(stderr, "Could not load the launcher screen\n");
-        return 1;
+        return startupFailed("Could not load the launcher screen (the ui folder is missing or damaged).");
     }
     doc->Show();
 

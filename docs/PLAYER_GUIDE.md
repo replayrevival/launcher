@@ -57,7 +57,9 @@ The first time, settings start on **MAX**. Choose:
 Picking a preset sets many rows at once; you can still change single rows afterwards. Then press **PLAY**.
 
 ## Settings
-- **VIDEO**: resolution (starts at your screen's own, ultrawide included), display (which monitor), window / borderless window / fullscreen (borderless, covers the whole screen) / exclusive fullscreen (advanced), gameplay view ("Original (4:3)" or "Fit my screen"; menus always stay 4:3), frame limit, V-Sync (on by default), variable refresh rate (needs FreeSync/G-Sync switched on in your driver), render scale and upscaling, draw distance, fog, field of view, texture filtering, and under SOUND AND POINTER the game's volume and whether the mouse pointer hides itself (Auto, always hidden or always shown). Volume and pointer are your own choices: the presets do not change them.
+- **DISPLAY**: resolution (starts at your screen's own, ultrawide included), display (which monitor), window / borderless window / fullscreen (borderless, covers the whole screen) / exclusive fullscreen (advanced), gameplay view ("Original (4:3)" or "Fit my screen"; menus always stay 4:3), frame limit, V-Sync (on by default) and variable refresh rate (needs FreeSync/G-Sync switched on in your driver).
+- **GRAPHICS**: render scale and upscaling, texture filtering, draw distance, fog and field of view.
+- **INTERFACE**: the game's volume, whether the mouse pointer hides itself (Auto, always hidden or always shown) and button prompts. Volume and pointer are your own choices: the presets do not change them.
 - **ENHANCEMENTS**: unlock options (all monsters, cities, challenges, gallery), cheats, and gameplay tweaks. These are off in ORIGINAL.
 
 ![Video tab](screenshots/0.4.4_launcher_video_1920x1080.png)
@@ -126,7 +128,7 @@ Bug reports: <https://github.com/replayrevival/ste-recomp/issues>. Please includ
 Known issues of the current alpha are listed in the release notes.
 
 ## The in-game menu
-While the game runs, hold **Back and Start** together for a second on any controller (or press **F1**). The Guide / Home button opens it too if you switch on **Guide button opens the menu** on the Controllers tab (off by default). The game pauses and the launcher's own screens open over it: Video, Enhancements and Controllers (with button pictures and remapping), plus **Return to launcher** and **Quit game**.
+While the game runs, hold **Back and Start** together for a second on any controller (or press **F1**). The Guide / Home button opens it too if you switch on **Guide button opens the menu** on the Controllers tab (off by default). The game pauses and the launcher's own screens open over it: Display, Graphics, Interface, Enhancements and Controllers (with button pictures and remapping), plus **Return to launcher** and **Quit game**.
 - **Volume** and **Mouse pointer** change at once. **Button prompts** and the enhancements apply from the next match. Everything else is saved and used the next time you start the game; each row says which.
 - **Return to launcher** asks once more, then closes the game and brings you back to the launcher. Unsaved progress is lost.
 - The menu needs `ste_overlay.dll` next to the game program (it is in the download). Without it the game runs as before.

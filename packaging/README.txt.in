@@ -10,8 +10,10 @@ as a disc image (.iso) or an extracted folder.
 WHAT YOU NEED
   - Windows 10 or 11, 64-bit, a GPU with Direct3D 11.
   - Your own copy of Godzilla: Save the Earth (Xbox), as a disc image (.iso)
-    or an extracted folder that contains default.xbe. An .iso is unpacked once on first use
-    (about 0.8 GB of free space needed).
+    or an extracted folder that contains default.xbe.
+    An .iso is played as it is, read-only.
+  - About 6 GB of free space: the first run creates the emulated Xbox hard
+    disk (the saves folder, about 5.3 GB).
   - Windows "N" editions need the Media Feature Pack (the game uses Media Foundation).
   - The Visual C++ runtime DLLs are included; no separate install needed.
   - Unzip to a folder you can write to (not Program Files). The game keeps its saves and

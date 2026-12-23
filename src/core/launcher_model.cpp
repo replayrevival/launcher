@@ -310,7 +310,7 @@ LauncherModel::StepOutcome LauncherModel::stepSetting(const std::string& id, int
         settings.set(key, std::to_string(v));
         customForced = true;
     } else {
-        for (const char* page : {"video", "enhance", "controls"})
+        for (const char* page : {"display", "graphics", "interface", "enhance", "controls"})
             for (auto& row : settings.page(page))
                 if (row.id == id && row.special.empty()) { settings.cycle(row, dir); goto done; }
     }

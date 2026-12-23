@@ -81,7 +81,7 @@ private:
     enum class SetupStep { Choose, Searching, Result, Unpack, Unpacking, Import, Importing };
     // Order = order of the pad's previous/next-page buttons. Header sections: HOME, GAME (Overview, Video, Enhance), MODS, SAVES,
     // SETTINGS (Controllers, Launcher), FEEDBACK.
-    enum class Tab { Home, Overview, Video, Enhance, Mods, Saves, Controllers, Launcher, Feedback
+    enum class Tab { Home, Overview, Display, Graphics, Interface, Enhance, Mods, Saves, Controllers, Launcher, Feedback
     };
     bool tabAvailable(Tab t) const {
         (void)t;
