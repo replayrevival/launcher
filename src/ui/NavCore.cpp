@@ -132,6 +132,8 @@ bool NavCore::perform(Rml::Context* ctx, Rml::ElementDocument* doc, NavAction a)
     else if (a == NavAction::Left) dir = {-1, 0};
     else dir = {1, 0};
 
+    const float right = cur->GetAbsoluteOffset(Rml::BoxArea::Border).x + cur->GetBox().GetSize(Rml::BoxArea::Border).x;
+
     Rml::Element* best = nullptr;
     float bestScore = std::numeric_limits<float>::max();
     for (auto* e : items) {
@@ -140,7 +142,11 @@ bool NavCore::perform(Rml::Context* ctx, Rml::ElementDocument* doc, NavAction a)
         const Rml::Vector2f d = p - c;
         const float along = d.x * dir.x + d.y * dir.y;
         if (along <= 1.f) continue;
-        const float across = std::fabs(d.x * dir.y) + std::fabs(d.y * dir.x);
+        float across = std::fabs(d.x * dir.y) + std::fabs(d.y * dir.x);
+        // Settings values are right-aligned and not equally wide (on/off switches are narrower):
+        // for Up/Down, controls whose right edges line up are one column.
+        const float eRight = e->GetAbsoluteOffset(Rml::BoxArea::Border).x + e->GetBox().GetSize(Rml::BoxArea::Border).x;
+        if (dir.y != 0 && std::fabs(eRight - right) <= 2.f) across = 0.f;
         const float score = along + 2.5f * across;
         if (score < bestScore) { bestScore = score; best = e; }
     }
