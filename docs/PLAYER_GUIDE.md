@@ -44,7 +44,7 @@ If it says "this is not a game", it is not the Xbox version of *Save the Earth*,
 ## Presets
 After that you land on the **Home** page: the game's banner with a big **PLAY** button, what is new, your mods and your saves. The sections are along the top: **HOME, GAME, MODS, SAVES, SETTINGS, FEEDBACK**. Presets, resolution and the other game options are under **GAME**.
 
-![Home](screenshots/0.4.4_launcher_home_1920x1080.png)
+![Home](screenshots/0.4.5_launcher_home_1920x1080.png)
 
 The first time, settings start on **ENHANCED**. Choose:
 

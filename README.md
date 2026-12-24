@@ -11,7 +11,7 @@
   <img alt="Status: early alpha" src="https://img.shields.io/badge/status-early%20alpha-orange">
 </p>
 
-![The launcher's home page](docs/screenshots/0.4.4_launcher_home_1920x1080.png)
+![The launcher's home page](docs/screenshots/0.4.5_launcher_home_1920x1080.png)
 
 ## Play it in 3 steps
 
@@ -40,6 +40,17 @@ If something looks wrong, your old folder still has everything.
 - **Works with a controller, keyboard or mouse.**
 
 The game itself is in its own repository: **[replayrevival/ste-recomp](https://github.com/replayrevival/ste-recomp)**. The download on its [Releases](https://github.com/replayrevival/ste-recomp/releases/latest) page contains the game and this launcher together.
+
+## What's new in v0.4.5
+
+**Updating:** unzip into a new folder and use **Bring over my saves, settings and mods** (see above), then press PLAY once.
+
+- **Presets:** Original, Enhanced, Remastered, Ultra and Low-end. New installs start on **Enhanced**. Presets change video settings only, never your unlocks or cheats. Ultra replaces Max.
+- **New picture options:** anti-aliasing (SMAA), sharpening, and an FPS counter. **Skip intros** skips the logo movies, or the logos and the opening video.
+- **Unlock everything:** one switch under Enhancements.
+- **Settings in three pages:** Display, Graphics and Interface, in the launcher and in the in-game menu.
+- **Fixed:** photo mode now stops the fight; its button and settings are back; moving down no longer skips on/off switches; the launcher says why if it cannot start.
+- Game build c498 (details in the [release notes](https://github.com/replayrevival/launcher/releases/tag/v0.4.5-alpha)). Credits: [CREDITS.md](CREDITS.md).
 
 ## What's new in v0.4.4
 
@@ -89,14 +100,16 @@ The game itself is in its own repository: **[replayrevival/ste-recomp](https://g
 
 | | |
 |---|---|
-| ![Home](docs/screenshots/0.4.4_launcher_home_1920x1080.png) | ![Mods](docs/screenshots/0.4.4_launcher_mods_1920x1080.png) |
+| ![Home](docs/screenshots/0.4.5_launcher_home_1920x1080.png) | ![Mods](docs/screenshots/0.4.4_launcher_mods_1920x1080.png) |
 | *Home: the game, what's new, your mods and your saves.* | *Mods: switch on and off, set the order.* |
-| ![Video](docs/screenshots/0.4.4_launcher_video_1920x1080.png) | ![Saves](docs/screenshots/0.4.4_launcher_saves_1920x1080.png) |
-| *Game, Video: resolution, widescreen, draw distance.* | *Saves: backups with Restore.* |
-| ![Enhancements](docs/screenshots/0.4.4_launcher_enhancements_1920x1080.png) | ![Settings, Launcher](docs/screenshots/0.4.4_launcher_launcher_1920x1080.png) |
-| *Game, Enhancements: the G:STEM-inspired options and their credit.* | *Settings, Launcher: UI size, TV mode, backups.* |
+| ![Graphics](docs/screenshots/0.4.5_launcher_graphics_1920x1080.png) | ![Saves](docs/screenshots/0.4.4_launcher_saves_1920x1080.png) |
+| *Game, Graphics: anti-aliasing, sharpening, draw distance.* | *Saves: backups with Restore.* |
+| ![Enhancements](docs/screenshots/0.4.5_launcher_enhance_1920x1080.png) | ![Settings, Launcher](docs/screenshots/0.4.4_launcher_launcher_1920x1080.png) |
+| *Game, Enhancements: unlocks, including Unlock everything.* | *Settings, Launcher: UI size, TV mode, backups.* |
 | ![Feedback](docs/screenshots/0.4.4_launcher_feedback_1920x1080.png) | ![The overlay Cheats menu: three switches apply now, two from the next match](docs/screenshots/0.4.4_overlay_cheats_1920x1080.png) |
 | *Feedback: a small report you send yourself.* | *The in-game menu's Cheats: three apply now, two from the next match (shown over the launcher).* |
+| ![Interface](docs/screenshots/0.4.5_launcher_interface_1920x1080.png) | |
+| *Game, Interface: volume, FPS counter, Skip intros, button prompts.* | |
 | ![Controllers with PlayStation pictures](docs/screenshots/archive/0.2.3/0.2.3_launcher_controllers_playstation.png) | |
 | *Controllers with PlayStation pictures (older look).* | |
 | ![The in-game menu](docs/screenshots/0.1.6_ingame_menu_paused.png) | ![Choosing a mod in the built-in file browser](docs/screenshots/mod_browser_zip.png) |
