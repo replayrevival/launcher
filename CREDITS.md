@@ -36,6 +36,8 @@ Shipped font files (`scripts/package.ps1` refuses to package any other .ttf): In
 ### In the same download, but not part of the launcher: the game program
 The release zip also carries `ste-recomp.exe`, built from the game repository. It contains third-party code that the launcher itself does not use: **xboxrecomp** (sp00nznet, MIT; v0.18.0 from 0.4.4, through our own fork with our patches), the **Zippingrocks xboxrecomp fork** (NV2A to Direct3D 11 renderer and DSP/combiner work, MIT / LGPL-2.1+ / GPL-2.0+ per its notice) and code that fork and xboxrecomp took from **xemu** (GPL-2.0 / LGPL-2.1+). Because of that code the game program is distributed under the GPL. Exact versions, files and licences are in the game repository's list: https://github.com/replayrevival/ste-recomp/blob/main/CREDITS.md
 
+The game program in the download also includes, from 0.4.5: **SMAA 1x** by Jorge Jimenez, Jose I. Echevarria, Belen Masia, Fernando Navarro and Diego Gutierrez (https://github.com/iryoku/smaa, commit `71c806a`, MIT), the optional anti-aliasing; and **AMD FidelityFX CAS** (https://github.com/GPUOpen-Effects/FidelityFX-CAS, commit `9fabcc9`, MIT), its sharpen filter ported for the optional sharpening. Full list: the game repository's CREDITS.md.
+
 ## Research and inspiration (no code used)
 Nothing from the people and projects below is included in the launcher or its download. Where a feature of ours was inspired by their work, it was written by us from scratch.
 

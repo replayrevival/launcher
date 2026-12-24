@@ -1,4 +1,4 @@
-Small launcher update. (Name the game build here when 0.4.5 is packaged.)
+New graphics options and presets. Game program: build c498.
 
 LAUNCHER
 - If the launcher cannot start, it now says why in a message box. Before, it closed without a word (for example when run from inside the zip).
@@ -11,3 +11,4 @@ LAUNCHER
 - New presets: ORIGINAL, ENHANCED, REMASTERED, ULTRA and LOW-END. ULTRA replaces MAX. Presets change video settings only and leave unlocks and cheats as you set them. New installs start on ENHANCED with nothing unlocked.
 - New: Unlock everything (Enhancements), one switch for all six unlocks.
 - The Video page is now three pages, Display, Graphics and Interface, in the launcher and in the in-game menu.
+- Fixed: moving down with a controller or the arrow keys could skip over an on/off switch.
