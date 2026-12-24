@@ -113,7 +113,7 @@ std::string App::renderSaves() {
 
 std::string App::backupJobText() const {
     char b[120];
-    std::snprintf(b, sizeof b, "%s... %.2f of %.2f GB", backupJobKind_ == "restore" ? "Restoring" : "Backing up",
+    std::snprintf(b, sizeof b, "%s... %.2f of %.2f GB", backupJobKind_ == "restore" ? "Restoring" : backupJobKind_ == "compact" ? "Shrinking old copies" : "Backing up",
                   double(backupProg_.done.load()) / 1073741824.0, double(backupProg_.total.load()) / 1073741824.0);
     return b;
 }
@@ -141,6 +141,12 @@ void App::startBackupJob(const std::string& kind, const std::string& arg, bool q
             backupResult_.cancelled = r.cancelled;
             backupResult_.error = r.error;
             backupResult_.id = r.safetyId;
+        } else if (kind == "compact") {   // copies from 0.4.4 - 0.4.5, stored in full; then the usual copy after an update
+            compacted_ = compactBackups(root, o, &backupProg_);
+            backupResult_ = {};
+            backupResult_.ok = true;
+            backupResult_.skipped = true;
+            if (arg == "update" && !backupProg_.cancel) { backupProg_.done = 0; backupResult_ = createBackup(root, arg, gv, o, &backupProg_); }
         } else {
             backupResult_ = createBackup(root, arg.empty() ? "manual" : arg, gv, o, &backupProg_);
         }
@@ -183,7 +189,12 @@ void App::pollBackup() {
         render();
         return;
     }
-    if (r.ok) {
+    if (backupJobKind_ == "compact" && compacted_.freed) toast("Old save backups shrunk: " + sizeText(compacted_.freed) + " freed", "ok");
+    if (r.ok && r.skipped) {
+        state_.lastBackupSig = savesSignature(paths_.exeDir / "saves");
+        saveState();
+        if (compacted_.freed) backupNote_ = "Older copies were compressed: " + sizeText(compacted_.freed) + " freed.";
+    } else if (r.ok) {
         state_.lastBackupSig = savesSignature(paths_.exeDir / "saves");
         saveState();
         if (!backupQuiet_) toast("Saves backed up", "ok");
@@ -237,11 +248,12 @@ bool App::savesAct(const std::string& action, const std::string& arg) {
 // At start: a different launcher version than last time means an update happened: back up right away (the newest files are the
 // ones worth protecting). The first start ever (no remembered version) only remembers the version.
 void App::autoBackupAtStart() {
-    if (state_.lastRunVersion == LAUNCHER_VERSION) return;
+    const bool changed = state_.lastRunVersion != LAUNCHER_VERSION;
     const bool had = !state_.lastRunVersion.empty();
-    state_.lastRunVersion = LAUNCHER_VERSION;
-    saveState();
-    if (had && state_.autoBackup && backupsSupported() && !savesSignature(paths_.exeDir / "saves").empty()) startBackupJob("backup", "update", true);
+    if (changed) { state_.lastRunVersion = LAUNCHER_VERSION; saveState(); }
+    const bool update = changed && had && state_.autoBackup && backupsSupported() && !savesSignature(paths_.exeDir / "saves").empty();
+    if (backupsSupported() && needsCompaction(paths_.exeDir)) startBackupJob("compact", update ? "update" : "", true);
+    else if (update) startBackupJob("backup", "update", true);
 }
 
 // After a play session: a new copy, but only if the saves changed since the last automatic copy.

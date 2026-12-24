@@ -355,6 +355,7 @@ private:
     std::string backupJobKind_, backupNote_, lastSafetyId_;
     CopyProgress backupProg_;
     BackupResult backupResult_;
+    CompactResult compacted_;   // old full-size copies compressed at this start
     bool skipPrepare_ = false;          // the next play() does not prepare again (it just did)
     std::filesystem::path modPending_;   // source waiting for the "replace it?" answer
 

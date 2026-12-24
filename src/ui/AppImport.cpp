@@ -80,8 +80,18 @@ bool App::importAct(const std::string& action, const std::string& arg) {
         lastBarText_.clear();
         step_ = SetupStep::Importing;
         const fs::path from = importFrom_.root, to = paths_.exeDir;
-        importThread_ = std::thread([this, from, to] {
+        const BackupOptions bo = backupOptions();
+        importThread_ = std::thread([this, from, to, bo] {
             importResult_ = importFromOld(from, to, &importProg_);
+            if (importResult_.ok) {   // the old version's own backup copies (0.4.4 - 0.4.5 stored the disk images in full)
+                const CompactResult c = compactBackups(from, bo, nullptr);
+                if (c.freed) {
+                    char b[120];
+                    std::snprintf(b, sizeof b, " Its old save backups were compressed: %.1f GB freed.", double(c.freed) / 1073741824.0);
+                    importResult_.summary += b;
+                    appendLauncherLog(to, std::string("older version:") + b);
+                }
+            }
             importDone_ = true;
         });
         render();

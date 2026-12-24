@@ -37,6 +37,17 @@ bool replaceFile(const fs::path& from, const fs::path& to, const fs::path& backu
     return copyFileChunked(from, to, false, p, err);
 }
 
+// The saves folder with the sparse disk images counted as what they take, not as their length.
+uint64_t savesNeed(const fs::path& d) {
+    uint64_t n = 0;
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(d, fs::directory_options::skip_permission_denied, ec), end; !ec && it != end; it.increment(ec)) {
+        std::error_code e2;
+        if (it->is_regular_file(e2)) n += estimatedBytes(it->path());
+    }
+    return n;
+}
+
 }  // namespace
 
 bool looksLikeOldInstall(const fs::path& dir) {
@@ -49,7 +60,7 @@ OldInstall describeOldInstall(const fs::path& dir) {
     OldInstall o;
     o.root = dir;
     o.label = dir.filename().string();
-    o.savesBytes = dirBytes(dir / "saves");
+    o.savesBytes = savesNeed(dir / "saves");
     std::error_code ec;
     o.hasSettings = nonEmptyDir(dir / "data" / "game_settings");
     if (fs::is_directory(dir / "data" / "mods", ec)) {
@@ -100,7 +111,7 @@ std::vector<OldInstall> findOldInstalls(const fs::path& exeDirIn) {
 
 uint64_t importBytes(const fs::path& old, const fs::path& now) {
     uint64_t n = 0;
-    if (!nonEmptyDir(now / "saves")) n += dirBytes(old / "saves");
+    if (!nonEmptyDir(now / "saves")) n += savesNeed(old / "saves");
     n += fileBytes(old / "data" / "launcher_state.json") + fileBytes(old / "data" / "input_mapping.json");
     n += dirBytes(old / "data" / "game_settings") + dirBytes(old / "texturepacks");
     std::error_code ec;

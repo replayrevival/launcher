@@ -9,6 +9,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/sha256.h"
+
 namespace fs = std::filesystem;
 
 namespace {
@@ -65,9 +67,22 @@ uint64_t savesBytes(const fs::path& savesDir) {
     for (fs::directory_iterator it(savesDir, ec), end; !ec && it != end; it.increment(ec)) {
         std::error_code e2;
         if (isCacheName(it->path().filename().string())) continue;
-        n += it->is_directory(e2) ? dirBytes(it->path()) : fileBytes(it->path());
+        n += it->is_directory(e2) ? dirBytes(it->path()) : estimatedBytes(it->path());
     }
     return n;
+}
+
+// Disk images at the top of a saves folder.
+std::vector<std::string> imageNames(const fs::path& savesDir) {
+    std::vector<std::string> v;
+    std::error_code ec;
+    if (fs::is_directory(savesDir, ec))
+        for (fs::directory_iterator it(savesDir, ec), end; !ec && it != end; it.increment(ec)) {
+            const std::string n = it->path().filename().string();
+            if (isDiskImage(n)) v.push_back(n);
+        }
+    std::sort(v.begin(), v.end());
+    return v;
 }
 
 std::set<std::string> cacheNames(const fs::path& savesDir) {
@@ -90,6 +105,7 @@ void writeMeta(const fs::path& dir, const BackupMeta& m) {
     j["launcher_version"] = m.launcherVersion;
     j["bytes"] = m.bytes;
     j["items"] = m.items;
+    if (!m.contentHash.empty()) j["content_hash"] = m.contentHash;
     std::ofstream f(dir / "backup.json", std::ios::binary | std::ios::trunc);
     f << j.dump(2);
 }
@@ -106,6 +122,7 @@ BackupMeta readMeta(const fs::path& dir) {
     m.created = str("created");
     m.reason = str("reason");
     m.gameVersion = str("game_version");
+    m.contentHash = str("content_hash");
     m.launcherVersion = str("launcher_version");
     m.bytes = j.value("bytes", uint64_t(0));
     if (j.contains("items") && j["items"].is_array())
@@ -188,6 +205,109 @@ int pruneBackups(const fs::path& root, int keep) {
     return removed;
 }
 
+std::string backupContentHash(const fs::path& root, const BackupOptions& o) {
+    std::vector<std::pair<std::string, fs::path>> files;
+    std::error_code ec;
+    auto addTree = [&](const fs::path& p, const std::string& rel) {
+        std::error_code e;
+        if (fs::is_regular_file(p, e)) { files.push_back({rel, p}); return; }
+        for (fs::recursive_directory_iterator it(p, e), end; !e && it != end; it.increment(e)) {
+            std::error_code e2;
+            if (it->is_regular_file(e2)) files.push_back({rel + "/" + it->path().lexically_relative(p).generic_string(), it->path()});
+        }
+    };
+    const fs::path saves = root / "saves";
+    if (fs::is_directory(saves, ec))
+        for (fs::directory_iterator it(saves, ec), end; !ec && it != end; it.increment(ec)) {
+            const std::string n = it->path().filename().string();
+            if (!isCacheName(n)) addTree(it->path(), "saves/" + n);
+        }
+    for (const Item& i : dataItems(root, o))
+        if (i.rel != "launcher_state.json") addTree(root / "data" / i.rel, "data/" + i.rel);   // rewritten at every start
+    std::sort(files.begin(), files.end());
+    Sha256 sha;
+    for (const auto& f : files) {
+        const std::string line = f.first + "\n" + contentHashOfFile(f.second) + "\n";
+        sha.update(line.data(), line.size());
+    }
+    return sha.finishHex();
+}
+
+void appendLauncherLog(const fs::path& root, const std::string& line) {
+    std::error_code ec;
+    fs::create_directories(root / "data" / "logs", ec);
+    std::ofstream f(root / "data" / "logs" / "launcher.log", std::ios::binary | std::ios::app);
+    f << isoFromStamp(nowStamp() + "-") << " " << line << "\n";
+}
+
+bool needsCompaction(const fs::path& root) {
+    for (const auto& e : listBackups(root))
+        if (isOwnBackup(root, e.dir) && !imageNames(e.dir / "saves").empty()) return true;
+    return false;
+}
+
+namespace {
+
+// One copy: compress each image, read it back, and only then delete the full one. Returns false if any image was left as it was.
+bool compactOne(const fs::path& dir, const BackupOptions& o, CopyProgress* p, uint64_t& freed) {
+    BackupMeta m = readMeta(dir);
+    if (m.contentHash.empty()) m.contentHash = backupContentHash(dir, o);   // a copy has the same layout as an install
+    bool all = true;
+    for (const std::string& n : imageNames(dir / "saves")) {
+        const fs::path img = dir / "saves" / n, packed = dir / "saves" / (n + ".zlib");
+        const uint64_t before = allocatedBytes(img);
+        std::string err;
+        const std::string want = contentHashOfFile(img);
+        if (want.empty() || !packImage(img, packed, p, err) || contentHashOfPacked(packed) != want) { all = false; continue; }
+        std::error_code ec;
+        if (!fs::remove(img, ec)) { all = false; continue; }
+        const uint64_t after = fileBytes(packed);
+        if (before > after) freed += before - after;
+        if (p && p->cancel) return false;
+    }
+    m.bytes = dirBytes(dir);
+    writeMeta(dir, m);
+    return all;
+}
+
+}  // namespace
+
+CompactResult compactBackups(const fs::path& root, const BackupOptions& o, CopyProgress* p, uint64_t tightBytes) {
+    CompactResult r;
+    if (!needsCompaction(root)) return r;
+    std::error_code ec;
+    const auto sp = fs::space(root, ec);
+    if (!ec && sp.available < tightBytes) {
+        std::vector<BackupEntry> own;   // newest first
+        for (const auto& e : listBackups(root))
+            if (isOwnBackup(root, e.dir)) own.push_back(e);
+        for (size_t i = 1; i < own.size(); ++i) {
+            uint64_t held = 0;
+            std::error_code e2;
+            for (fs::recursive_directory_iterator it(own[i].dir, e2), end; !e2 && it != end; it.increment(e2))
+                if (it->is_regular_file(e2)) held += allocatedBytes(it->path());
+            if (removeOwnBackup(root, own[i].dir.filename().string())) { ++r.removed; r.freed += held; }
+        }
+    }
+    std::vector<fs::path> todo;
+    uint64_t total = 0;
+    for (const auto& e : listBackups(root))
+        if (isOwnBackup(root, e.dir) && !imageNames(e.dir / "saves").empty()) {
+            todo.push_back(e.dir);
+            for (const std::string& n : imageNames(e.dir / "saves")) total += fileBytes(e.dir / "saves" / n);
+        }
+    if (p) { p->done = 0; p->total = total ? total : 1; }
+    for (const fs::path& d : todo) {
+        if (p && p->cancel) break;
+        if (compactOne(d, o, p, r.freed)) ++r.converted; else ++r.failed;
+    }
+    char b[200];
+    std::snprintf(b, sizeof b, "save backups: %d compressed, %d old removed (drive nearly full), %d left as they were, %.2f GB freed",
+                  r.converted, r.removed, r.failed, double(r.freed) / 1073741824.0);
+    appendLauncherLog(root, b);
+    return r;
+}
+
 BackupResult createBackup(const fs::path& root, const std::string& reason, const std::string& gameVersion, const BackupOptions& o, CopyProgress* p) {
     BackupResult r;
     std::error_code ec;
@@ -199,7 +319,17 @@ BackupResult createBackup(const fs::path& root, const std::string& reason, const
         r.error = b;
         return r;
     }
-    if (p) { p->total = need; p->done = 0; }
+    const std::string hash = backupContentHash(root, o);
+    if (reason == "session" || reason == "update") {   // automatic copies only: a manual one is always made
+        for (const auto& e : listBackups(root)) {
+            if (!isOwnBackup(root, e.dir)) continue;
+            if (e.meta.contentHash == hash) { r.ok = true; r.skipped = true; r.id = e.meta.id; return r; }
+            break;   // only the newest counts
+        }
+    }
+    uint64_t readBytes = need;
+    for (const std::string& n : imageNames(root / "saves")) readBytes += fileBytes(root / "saves" / n) - estimatedBytes(root / "saves" / n);
+    if (p) { p->total = readBytes; p->done = 0; }
     std::string id = nowStamp() + "-" + safeReason(reason);
     for (int n = 2; fs::exists(backupsDir(root) / id, ec); ++n) id = nowStamp() + "-" + safeReason(reason) + "-" + std::to_string(n);
     const fs::path dir = backupsDir(root) / id;
@@ -212,10 +342,17 @@ BackupResult createBackup(const fs::path& root, const std::string& reason, const
     m.reason = reason;
     m.gameVersion = gameVersion;
     m.launcherVersion = o.launcherVersion;
+    m.contentHash = hash;
     // saves (everything except the game's own rebuildable Cache folders)
     const fs::path savesSrc = root / "saves";
     if (fs::is_directory(savesSrc, ec)) {
-        ok = copyTree(savesSrc, dir / "saves", cacheNames(savesSrc), p, err);
+        std::set<std::string> skip = cacheNames(savesSrc);
+        for (const std::string& n : imageNames(savesSrc)) skip.insert(n);
+        ok = copyTree(savesSrc, dir / "saves", skip, p, err);
+        for (const std::string& n : imageNames(savesSrc)) {
+            if (!ok) break;
+            ok = packImage(savesSrc / n, dir / "saves" / (n + ".zlib"), p, err);
+        }
         if (ok) m.items.push_back("saves");
     }
     for (const Item& it : dataItems(root, o)) {
@@ -232,7 +369,7 @@ BackupResult createBackup(const fs::path& root, const std::string& reason, const
         if (fs::equivalent(dir.parent_path(), backupsDir(root), ec) && !fs::exists(dir / "backup.json", ec)) fs::remove_all(dir, ec);
         return r;
     }
-    m.bytes = p ? p->done.load() : need;
+    m.bytes = dirBytes(dir);
     {
         const std::time_t t = std::time(nullptr);
         char b[32];
@@ -291,7 +428,17 @@ RestoreResult restoreBackup(const fs::path& root, const std::string& id, const s
     bool ok = true;
     if (fs::is_directory(src / "saves", ec)) {
         fs::create_directories(live, ec);
-        ok = copyTree(src / "saves", live, {}, p, err);
+        std::vector<std::string> packed;
+        std::set<std::string> skip;
+        for (fs::directory_iterator it(src / "saves", ec), end; !ec && it != end; it.increment(ec)) {
+            const std::string n = it->path().filename().string();
+            if (n.size() > 5 && n.compare(n.size() - 5, 5, ".zlib") == 0 && isDiskImage(n.substr(0, n.size() - 5))) { packed.push_back(n); skip.insert(n); }
+        }
+        ok = copyTree(src / "saves", live, skip, p, err);
+        for (const std::string& n : packed) {
+            if (!ok) break;
+            ok = unpackImage(src / "saves" / n, live / n.substr(0, n.size() - 5), p, err);
+        }
     }
     const BackupMeta bm = readMeta(src);
     for (const std::string& item : bm.items) {
@@ -316,6 +463,7 @@ RestoreResult restoreBackup(const fs::path& root, const std::string& id, const s
         return r;
     }
     r.ok = true;
+    if (isOwnBackup(root, safety)) { uint64_t freed = 0; compactOne(safety, o, nullptr, freed); }   // the moved-aside images, compressed
     return r;
 }
 

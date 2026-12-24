@@ -187,6 +187,6 @@ target_include_directories(update_check_test PRIVATE src)
 target_link_libraries(update_check_test PRIVATE nlohmann_json::nlohmann_json)
 
 # Checks of the saves backups. Not shipped.
-add_executable(backup_test EXCLUDE_FROM_ALL tests/saves/backup_test.cpp src/core/save_backup.cpp src/core/fs_copy.cpp)
+add_executable(backup_test EXCLUDE_FROM_ALL tests/saves/backup_test.cpp src/core/save_backup.cpp src/core/fs_copy.cpp src/core/sha256.cpp)
 target_include_directories(backup_test PRIVATE src)
-target_link_libraries(backup_test PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(backup_test PRIVATE nlohmann_json::nlohmann_json miniz)

@@ -1,0 +1,7 @@
+Hotfix: save backups no longer take about 5 GB each. Game program: build c499 (unchanged from 0.4.5).
+
+LAUNCHER
+- Save backups store the game's disk images compressed, so a copy takes megabytes instead of about 5 GB.
+- An automatic copy is skipped when nothing changed since the last one.
+- Copies made by 0.4.4 to 0.4.5 are compressed when this version first starts in that folder, and when you bring over from an older folder. The space freed is written to data\logs\launcher.log.
+- Bringing over saves and restoring a copy keep the disk images small.
