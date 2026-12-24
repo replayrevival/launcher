@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <thread>
 
 namespace fs = std::filesystem;
 static int failures = 0;
@@ -112,6 +113,7 @@ int main(int argc, char** argv) {
     // unchanged content = no new automatic copy, whatever the file times say; a manual copy is always made
     {
         put(root / "saves/UDATA/49470073/SaveImage.xbx", "save-new");
+        std::this_thread::sleep_for(std::chrono::milliseconds(1100));   // ids sort by the second they were made
         const BackupResult first = createBackup(root, "session", "0.4.3", o, nullptr);
         CHECK(first.ok && !first.skipped);
         fs::last_write_time(root / "saves/Partition1.img", fs::file_time_type::clock::now() + std::chrono::hours(1));
