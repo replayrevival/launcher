@@ -144,10 +144,12 @@ int main(int argc, char** argv) {
         oldCopy("20260101-000000-session");
         oldCopy("20260102-000000-session");
         put(backupsDir(r2) / "20260103-000000-mine/saves/Partition1.img", big);   // no marker: never touched
+        put(backupsDir(r2) / "20260101-000000-session/saves/Partition1.img.zlib.importing.failed", "cut short");
         CHECK(needsCompaction(r2));
         const CompactResult c = compactBackups(r2, o, nullptr, 0);
         CHECK(c.converted == 2 && c.failed == 0 && c.removed == 0 && c.freed > 0);
         CHECK(!needsCompaction(r2));
+        CHECK(!fs::exists(backupsDir(r2) / "20260101-000000-session/saves/Partition1.img.zlib.importing.failed"));
         CHECK(fs::exists(backupsDir(r2) / "20260101-000000-session/saves/Partition1.img.zlib") && !fs::exists(backupsDir(r2) / "20260101-000000-session/saves/Partition1.img"));
         CHECK(fs::file_size(backupsDir(r2) / "20260103-000000-mine/saves/Partition1.img") == big.size());
         CHECK(fs::exists(r2 / "saves/Partition1.img") && get(r2 / "data/logs/launcher.log").find("2 compressed") != std::string::npos);

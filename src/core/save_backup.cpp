@@ -264,6 +264,7 @@ bool compactOne(const fs::path& dir, const BackupOptions& o, CopyProgress* p, ui
         if (want.empty() || !packImage(img, packed, p, err) || contentHashOfPacked(packed) != want) { all = false; continue; }
         std::error_code ec;
         if (!fs::remove(img, ec)) { all = false; continue; }
+        for (const char* rest : {".zlib.importing", ".zlib.importing.failed"}) fs::remove(dir / "saves" / (n + rest), ec);   // from an interrupted run
         const uint64_t after = fileBytes(packed);
         if (before > after) freed += before - after;
         if (p && p->cancel) return false;
@@ -304,9 +305,10 @@ CompactResult compactBackups(const fs::path& root, const BackupOptions& o, CopyP
         if (p && p->cancel) break;
         if (compactOne(d, o, p, r.freed)) ++r.converted; else ++r.failed;
     }
-    char b[200];
-    std::snprintf(b, sizeof b, "save backups: %d compressed, %d old removed (drive nearly full), %d left as they were, %.2f GB freed",
-                  r.converted, r.removed, r.failed, double(r.freed) / 1073741824.0);
+    char b[200], gone[80] = "";
+    if (r.removed) std::snprintf(gone, sizeof gone, ", %d older removed (drive nearly full)", r.removed);
+    std::snprintf(b, sizeof b, "save backups: %d compressed, %d left as they were%s, %.2f GB freed",
+                  r.converted, r.failed, gone, double(r.freed) / 1073741824.0);
     appendLauncherLog(root, b);
     return r;
 }
@@ -435,6 +437,7 @@ RestoreResult restoreBackup(const fs::path& root, const std::string& id, const s
         std::set<std::string> skip;
         for (fs::directory_iterator it(src / "saves", ec), end; !ec && it != end; it.increment(ec)) {
             const std::string n = it->path().filename().string();
+            if (n.rfind("Partition", 0) == 0 && n.find(".importing") != std::string::npos) { skip.insert(n); continue; }   // never restored
             if (n.size() > 5 && n.compare(n.size() - 5, 5, ".zlib") == 0 && isDiskImage(n.substr(0, n.size() - 5))) { packed.push_back(n); skip.insert(n); }
         }
         ok = copyTree(src / "saves", live, skip, p, err);
