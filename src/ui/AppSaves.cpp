@@ -226,13 +226,13 @@ bool App::savesAct(const std::string& action, const std::string& arg) {
         for (const auto& e : list)
             if (e.meta.id == arg) what = describeBackup(e.meta);
         showModalEx("Put this copy back?", "Your current saves, settings and mod switches are kept as a copy first (\"Before a restore\"), so you can undo this. "
-                    "Nothing is uploaded.", what, "", {{"RESTORE", "saves-restore-go", arg}, {"CANCEL", "modal-ok", ""}});
+                    "Nothing is uploaded.", what, "", {{"RESTORE", "saves-restore-go", arg}});
     } else if (action == "saves-restore-go") {
         closeModal();
         startBackupJob("restore", arg, false);
     } else if (action == "saves-delete") {
         showModalEx("Delete this copy?", "This removes this backup copy from your disk. Your saves and your other copies are not touched.", arg, "",
-                    {{"DELETE COPY", "saves-delete-go", arg}, {"CANCEL", "modal-ok", ""}});
+                    {{"DELETE COPY", "saves-delete-go", arg}});
     } else if (action == "saves-delete-go") {
         closeModal();
         if (!removeOwnBackup(paths_.exeDir, arg)) backupNote_ = "That copy could not be deleted.";

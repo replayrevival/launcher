@@ -382,7 +382,7 @@ void App::ProcessEvent(Rml::Event& ev) {
 }
 
 void App::act(const std::string& action, const std::string& arg) {
-    if (modalOpen_ && action != "modal-ok" && action != "copy-details" && action.rfind("modal-", 0) != 0) return;
+    if (modalOpen_ && action != "modal-ok" && action != "copy-details" && action.rfind("modal-", 0) != 0 && action != "saves-restore-go" && action != "saves-delete-go") return;
     if (!listenAction_.empty() && action != "ctl-bind") endListen();
 
     if (action == "step" || action == "cycle") {  // option row: chevrons ("<row id>@<-1|1>") or a click on the value
