@@ -205,7 +205,7 @@
          {"label": "Always hidden", "set": {"window.hide_cursor": "always"}},
          {"label": "Always shown", "set": {"window.hide_cursor": "never"}}]},
       {"id": "fps_show", "needs": "show_fps", "apply": "now", "type": "toggle", "label": "FPS counter", "hint": "Shows the frame rate on screen.", "on": {"video.show_fps": "1"}},
-      {"id": "skip_intros", "needs": "skip_intros", "apply": "restart", "label": "Skip intros", "hint": "Skips videos when the game starts. Legal screens always play.",
+      {"id": "skip_intros", "needs": "skip_intros", "apply": "restart", "label": "Skip intros", "hint": "Skips the logos and trademark screen. The loading text, title screen and attract movies stay.",
        "choices": [
          {"label": "Off", "set": {"video.skip_intros": "off"}},
          {"label": "Logos only", "set": {"video.skip_intros": "logos"}},
