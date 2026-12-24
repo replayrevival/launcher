@@ -118,6 +118,7 @@ int main(int argc, char** argv) {
         CHECK(first.ok && !first.skipped);
         fs::last_write_time(root / "saves/Partition1.img", fs::file_time_type::clock::now() + std::chrono::hours(1));
         put(root / "data/launcher_state.json", "{\"a\":2}");
+        put(root / "saves/Partition5.img", "cache the game rewrites at every start");
         const BackupResult same = createBackup(root, "session", "0.4.3", o, nullptr);
         CHECK(same.ok && same.skipped && same.id == first.id);
         const BackupResult manual = createBackup(root, "manual", "0.4.3", o, nullptr);

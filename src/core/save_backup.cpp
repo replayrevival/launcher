@@ -220,7 +220,10 @@ std::string backupContentHash(const fs::path& root, const BackupOptions& o) {
     if (fs::is_directory(saves, ec))
         for (fs::directory_iterator it(saves, ec), end; !ec && it != end; it.increment(ec)) {
             const std::string n = it->path().filename().string();
-            if (!isCacheName(n)) addTree(it->path(), "saves/" + n);
+            // the partition table (0) and the cache partitions (3-5) are rewritten by the game at every start: copied, but not
+            // counted as a change
+            const bool rewritten = isDiskImage(n) && (n[9] == '0' || n[9] >= '3');
+            if (!isCacheName(n) && !rewritten) addTree(it->path(), "saves/" + n);
         }
     for (const Item& i : dataItems(root, o))
         if (i.rel != "launcher_state.json") addTree(root / "data" / i.rel, "data/" + i.rel);   // rewritten at every start
