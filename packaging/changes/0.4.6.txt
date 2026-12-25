@@ -1,2 +1,5 @@
 Health bars no longer spill past their frame (Enhanced, Remastered and Ultra).
 New setting: Camera shake can be turned off.
+The HUD keeps its original shape at every window size; windows narrower than 4:3 get bars above and below.
+Starting the game without the launcher shows a short message and offers to open the launcher.
+Newer runtime base (xboxrecomp 0.19 plus our patches).
