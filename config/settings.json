@@ -30,6 +30,7 @@
     "video.hd_art_billboards": {"s": "video", "k": "hd_art_billboards", "d": "1"},
     "video.cas": {"s": "video", "k": "cas", "d": "0"},
     "video.aa": {"s": "video", "k": "aa", "d": "off"},
+    "video.hud_bar_fit": {"s": "video", "k": "hud_bar_fit", "d": "0"},
     "video.skip_intros": {"s": "video", "k": "skip_intros", "d": "off"},
     "video.show_fps": {"s": "video", "k": "show_fps", "d": "0"},
     "audio.master_volume": {"f": "video", "s": "audio", "k": "master_volume", "d": "100"},
@@ -69,14 +70,15 @@
 
   "ignore_for_preset": ["video.skip_intros", "enhance.overlay_guide", "audio.master_volume", "window.hide_cursor", "video.show_fps", "video.width", "video.height", "video.mode", "video.display", "enhance.button_prompts",
                         "video.hd_art", "video.hd_art_sky", "video.hd_art_ground", "video.hd_art_roofs", "video.hd_art_billboards"],
+  "added_to_presets": ["video.hud_bar_fit"],
   "forced": {"video.menu_aspect": "pillar"},
   "migrate": {"video.aspect": {"stretch": "wide"}},
 
   "presets": [
     {"id": "original", "name": "ORIGINAL", "description": "Exactly how it looked on the console: original aspect, original draw distance. Your unlocks and cheats stay as you set them.", "values": {"video.vsync": "on"}},
-    {"id": "enhanced", "name": "ENHANCED", "description": "Widescreen, 2x draw distance, 16x texture filtering and anti-aliasing.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "2", "video.anisotropy": "16", "video.aa": "smaa"}},
-    {"id": "remastered", "name": "REMASTERED", "description": "Widescreen, 4x draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "4", "video.fog_scale": "2", "video.anisotropy": "16", "video.aa": "smaa", "video.cas": "0.25"}},
-    {"id": "ultra", "name": "ULTRA", "description": "Widescreen, unlimited draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "unlimited", "video.fog_scale": "4", "video.fov_scale": "1", "video.fov_min_zoom": "0.7854", "video.cull_margin": "1", "video.anisotropy": "16", "video.mip_bias": "0", "video.aa": "smaa", "video.cas": "0.25"}},
+    {"id": "enhanced", "name": "ENHANCED", "description": "Widescreen, 2x draw distance, 16x texture filtering and anti-aliasing.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "2", "video.anisotropy": "16", "video.aa": "smaa", "video.hud_bar_fit": "1"}},
+    {"id": "remastered", "name": "REMASTERED", "description": "Widescreen, 4x draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "4", "video.fog_scale": "2", "video.anisotropy": "16", "video.aa": "smaa", "video.cas": "0.25", "video.hud_bar_fit": "1"}},
+    {"id": "ultra", "name": "ULTRA", "description": "Widescreen, unlimited draw distance, anti-aliasing and light sharpening.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.draw_distance": "unlimited", "video.fog_scale": "4", "video.fov_scale": "1", "video.fov_min_zoom": "0.7854", "video.cull_margin": "1", "video.anisotropy": "16", "video.mip_bias": "0", "video.aa": "smaa", "video.cas": "0.25", "video.hud_bar_fit": "1"}},
     {"id": "low", "name": "LOW-END", "description": "1080p output rendered at 720p and sharpened with FSR 1.0, for older PCs and handhelds.", "values": {"video.aspect": "wide", "video.fps_cap": "60", "video.vsync": "on", "video.render_ahead": "1", "video.render_scale": "0.667", "video.upscale": "fsr1", "video.fsr_sharpness": "0.25", "video.draw_distance": "2", "video.fog_scale": "1", "video.fov_scale": "1", "video.cull_margin": "1", "video.anisotropy": "0", "video.mip_bias": "0", "video.render_threads": "2"}}
   ],
 

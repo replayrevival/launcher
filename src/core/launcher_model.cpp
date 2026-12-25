@@ -62,6 +62,7 @@ bool LauncherModel::load(std::string& err) {
     // While no game build with the V-Sync / variable-refresh fix is known, presets start with variable
     // refresh Off (V-Sync stays On), so the out-of-the-box settings avoid the known start-up crash.
     if (!vsyncFixPresent()) settings.setPresetDefault("video.vrr", "off");
+    settings.completePresets();
     // Once a fixed build is detected, go back to Auto - but only if the launcher chose Off by itself and
     // the user has not touched the row since.
     if (vsyncFixPresent() && state.vrrDefaultedOff) {
@@ -98,6 +99,7 @@ bool LauncherModel::load(std::string& err) {
 
 void LauncherModel::reloadUserData() {
     settings.load(settingsDir());
+    settings.completePresets();
     state.load(statePath());
     mods.setRoot(modsRoot());
     mods.reload();

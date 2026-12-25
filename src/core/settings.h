@@ -63,6 +63,9 @@ public:
     // build has a known problem with Auto). Presets then still match "their" values, so no false "Custom".
     void setPresetDefault(const std::string& key, const std::optional<std::string>& v);
     bool hasPresetDefault(const std::string& key) const { return presetDefaults_.count(key) > 0; }
+    // For keys newer than the user's ini ("added_to_presets"): when the values are a preset apart from such a
+    // missing key, fill it in, so the preset stays selected. Call after load and setPresetDefault.
+    void completePresets();
     const SettingPreset* preset(const std::string& id) const;
     std::map<std::string, std::string> presetEnv(const std::string& id) const;
 
@@ -89,6 +92,7 @@ private:
     void enforce();  // forced values, applied after every load / preset
     std::map<std::string, std::string> values_;  // key id -> value; absent = game default
     std::map<std::string, std::string> presetDefaults_;
+    std::vector<std::string> addedToPresets_;
     std::set<std::string> presetIgnore_;        // keys presets neither set nor compare (screen choices)
     std::map<std::string, std::string> forced_;  // keys that always have this value
     std::map<std::string, std::map<std::string, std::string>> migrate_;  // key -> old value -> new value

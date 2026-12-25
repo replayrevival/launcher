@@ -60,6 +60,7 @@ bool Settings::loadSchema(const fs::path& path, std::string& err) {
             presets_.push_back(sp);
         }
         for (auto& k : j.value("ignore_for_preset", json::array())) presetIgnore_.insert(k.get<std::string>());
+        for (auto& k : j.value("added_to_presets", json::array())) addedToPresets_.push_back(k.get<std::string>());
         const json forced = j.value("forced", json::object());
         for (auto& [k, v] : forced.items()) forced_[k] = v.get<std::string>();
         const json mig = j.value("migrate", json::object());
@@ -283,6 +284,19 @@ std::string Settings::activePreset() const {
         if (match) return p.id;
     }
     return "";
+}
+
+void Settings::completePresets() {
+    for (const auto& key : addedToPresets_) {
+        if (values_.count(key)) continue;
+        for (auto& p : presets_) {
+            auto v = p.values.find(key);
+            if (v == p.values.end()) continue;
+            values_[key] = v->second;
+            if (activePreset() == p.id) break;
+            values_.erase(key);
+        }
+    }
 }
 
 void Settings::applyPreset(const std::string& id) {
