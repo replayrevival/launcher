@@ -1,1 +1,2 @@
 Health bars no longer spill past their frame (Enhanced, Remastered and Ultra).
+New setting: Camera shake can be turned off.

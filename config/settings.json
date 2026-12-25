@@ -31,6 +31,7 @@
     "video.cas": {"s": "video", "k": "cas", "d": "0"},
     "video.aa": {"s": "video", "k": "aa", "d": "off"},
     "video.hud_bar_fit": {"s": "video", "k": "hud_bar_fit", "d": "0"},
+    "video.camera_shake": {"s": "video", "k": "camera_shake", "d": "1"},
     "video.skip_intros": {"s": "video", "k": "skip_intros", "d": "off"},
     "video.show_fps": {"s": "video", "k": "show_fps", "d": "0"},
     "audio.master_volume": {"f": "video", "s": "audio", "k": "master_volume", "d": "100"},
@@ -68,7 +69,7 @@
     "enhance.seed_from_game_dir": {"s": "saves", "k": "seed_from_game_dir", "d": "0"}
   },
 
-  "ignore_for_preset": ["video.skip_intros", "enhance.overlay_guide", "audio.master_volume", "window.hide_cursor", "video.show_fps", "video.width", "video.height", "video.mode", "video.display", "enhance.button_prompts",
+  "ignore_for_preset": ["video.skip_intros", "video.camera_shake", "enhance.overlay_guide", "audio.master_volume", "window.hide_cursor", "video.show_fps", "video.width", "video.height", "video.mode", "video.display", "enhance.button_prompts",
                         "video.hd_art", "video.hd_art_sky", "video.hd_art_ground", "video.hd_art_roofs", "video.hd_art_billboards"],
   "added_to_presets": ["video.hud_bar_fit"],
   "forced": {"video.menu_aspect": "pillar"},
@@ -212,6 +213,10 @@
          {"label": "Off", "set": {"video.skip_intros": "off"}},
          {"label": "Logos only", "set": {"video.skip_intros": "logos"}},
          {"label": "Logos and intro", "set": {"video.skip_intros": "logos_intro"}}]},
+      {"id": "camera_shake", "needs": "camera_shake", "apply": "restart", "label": "Camera shake", "hint": "The screen shakes from footsteps, impacts and moves. Off holds the camera still.",
+       "choices": [
+         {"label": "On", "set": {"video.camera_shake": "1"}},
+         {"label": "Off", "set": {"video.camera_shake": "0"}}]},
       {"id": "prompts", "apply": "match", "label": "Button prompts", "hint": "Which button names the game and this launcher show.",
        "choices": [
          {"label": "Auto (match my controller)", "set": {"enhance.button_prompts": "auto"}},

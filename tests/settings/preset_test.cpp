@@ -33,6 +33,11 @@ int main(int argc, char** argv) {
         CHECK(s.activePreset() == id);
         CHECK(s.hasValue("video.hud_bar_fit") == trims);
     }
+    // camera shake is a comfort choice: presets keep it
+    s.set("video.camera_shake", "0");
+    s.applyPreset("original");
+    CHECK(s.value("video.camera_shake").value_or("") == "0" && s.activePreset() == "original");
+    s.set("video.camera_shake", std::nullopt);
     // Custom settings stay as they are
     s.applyPreset("enhanced");
     s.set("video.hud_bar_fit", std::nullopt);

@@ -282,6 +282,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 | Mouse pointer | Auto hides it after 3 seconds without movement. | Auto, Always hidden, Always shown | `ste_video.ini` `[window]` `hide_cursor` | `auto` |
 | FPS counter | Shows the frame rate on screen. (shown only when the game reports `show_fps`) | ON / OFF | `ste_video.ini` `[video]` `show_fps` | `0` |
 | Skip intros | Skips the logos and trademark screen. The loading text, title screen and attract movies stay. (shown only when the game reports `skip_intros`) | Off, Logos only, Logos and intro | `ste_video.ini` `[video]` `skip_intros` | `off` |
+| Camera shake | The screen shakes from footsteps, impacts and moves. Off holds the camera still. (shown only when the game reports `camera_shake`) | On, Off | `ste_video.ini` `[video]` `camera_shake` | `1` |
 | Button prompts | Which button names the game and this launcher show. | Auto (match my controller), Xbox, Original Xbox (Black and White), PlayStation | `ste_enhance.ini` `[input]` `button_prompts` | `auto` |
 
 ### Enhancements
