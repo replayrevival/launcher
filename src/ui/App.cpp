@@ -1,4 +1,5 @@
 ﻿#include "core/update_check.h"
+#include "platform/RunningGame.h"
 #include "platform/UpdateFetch.h"
 #include "ui/App.h"
 #include "ui/Highlight.h"
@@ -559,7 +560,14 @@ bool App::handleAction(NavAction a) {
 // ---------------------------------------------------------------- launching
 
 void App::play(bool original, bool borderless) {
-    if (screen_ != Screen::Main || game_.running()) return;
+    if (screen_ != Screen::Main) return;
+    // Never a second copy: two games from one folder share the saves cache and the second one crashes at start.
+    if (const RunningGame r = findRunningGame(exePath().parent_path()); r.running) {
+        if (bringGameToFront(r.pid)) toast("Godzilla STE is already running", "warn");
+        else toast("Godzilla STE is already running. If you can't see it, wait a moment and press PLAY again", "warn");
+        return;
+    }
+    if (game_.running()) return;  // it has just ended: update() handles that first
     if (backupBusy_) { toast("Backing up your saves: one moment, then press PLAY again", "warn"); return; }
     dismissFirstStartNote();
     refreshDisplays();  // monitors may have changed since the launcher started

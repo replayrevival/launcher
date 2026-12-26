@@ -68,6 +68,7 @@ endif()
 add_library(launcher_ui STATIC
     src/platform/Displays.cpp
     src/platform/GameProcess.cpp
+    src/platform/RunningGame.cpp
     src/platform/ModTool.cpp
     src/platform/DriveSearch.cpp
     src/platform/UpdateFetch.cpp
@@ -190,6 +191,13 @@ target_link_libraries(update_check_test PRIVATE nlohmann_json::nlohmann_json)
 add_executable(backup_test EXCLUDE_FROM_ALL tests/saves/backup_test.cpp src/core/save_backup.cpp src/core/fs_copy.cpp src/core/sha256.cpp)
 target_include_directories(backup_test PRIVATE src)
 target_link_libraries(backup_test PRIVATE nlohmann_json::nlohmann_json miniz)
+# The "is the game already running" check, against stand-in programs. Not shipped.
+if(WIN32)
+    add_executable(running_game_test EXCLUDE_FROM_ALL tests/running/running_game_test.cpp src/platform/RunningGame.cpp)
+    target_include_directories(running_game_test PRIVATE src)
+    target_compile_definitions(running_game_test PRIVATE UNICODE _UNICODE)
+    target_link_libraries(running_game_test PRIVATE version)
+endif()
 # Presets and keys added later. Not shipped.
 add_executable(preset_test EXCLUDE_FROM_ALL tests/settings/preset_test.cpp src/core/settings.cpp src/core/ini.cpp src/core/identify.cpp src/core/xdvdfs.cpp src/core/xiso.cpp src/core/sha256.cpp)
 target_include_directories(preset_test PRIVATE src)
