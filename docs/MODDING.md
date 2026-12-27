@@ -283,6 +283,7 @@ These are the options in the launcher (Display, Graphics, Interface and Enhancem
 | FPS counter | Shows the frame rate on screen. (shown only when the game reports `show_fps`) | ON / OFF | `ste_video.ini` `[video]` `show_fps` | `0` |
 | Skip intros | Skips the logos and trademark screen. The loading text, title screen and attract movies stay. (shown only when the game reports `skip_intros`) | Off, Logos only, Logos and intro | `ste_video.ini` `[video]` `skip_intros` | `off` |
 | Camera shake | The screen shakes from footsteps, impacts and moves. Off holds the camera still. (shown only when the game reports `camera_shake`) | On, Off | `ste_video.ini` `[video]` `camera_shake` | `1` |
+| Lens flare | Shows the lens flare some beam attacks create. On, as in the original game. Takes effect the next time the game starts. (shown only when the game reports `lens_flare`) | On, Off | `ste_video.ini` `[video]` `lens_flare` | `1` |
 | Button prompts | Which button names the game and this launcher show. | Auto (match my controller), Xbox, Original Xbox (Black and White), PlayStation | `ste_enhance.ini` `[input]` `button_prompts` | `auto` |
 
 ### Enhancements
@@ -361,6 +362,7 @@ Every key can also be set for one run with the environment variable `STE_<SECTIO
 
 ## What's changed for modders
 
+- **0.4.7**: new video setting `lens_flare` in `ste_video.ini` `[video]` (default `1`; `0` hides the lens flare of some beam attacks). No changes to mod formats or tools.
 - **0.4.5**: no change to mod formats, recipes or tools. The Video page is now three pages, **Display**, **Graphics** and **Interface**, in the launcher and in the in-game menu; the ini keys are unchanged. New rows: **Sharpening** (`video.cas`) and **FPS counter** (`video.show_fps`).
 - **0.4.4**: no change to mod formats, recipes or tools. The launcher's screens moved: the sections are along the top (Home, Game, Mods, Saves, Settings, Feedback); **Mods** is its own section, the settings rows of this guide are under **Game** (Video, Enhancements) and **Settings** (Controllers, Launcher). Your own mods are now part of the launcher's automatic saves backup (Saves page), and **Bring over my saves, settings and mods** copies them to a new install. The game moved to a newer runtime base; mods behave as before. Cheats in the in-game menu: invulnerable (you / computer) and super damage act at once, the two "red" cheats from the next match (`enhance.cheat_*` rows).
 - **0.4.1**: the Solo Destruction recipe also changes `ShellData\ControlRoom.bdl` (`builtin:solo_ui`, new tool `solo_ui.py`), so Solo Destruction and Biollante must be built with `prepare-stack`; the launcher does that for you. A changed bundled recipe replaces the installed one with the same id at the next launcher start (old copy to `_removed`).

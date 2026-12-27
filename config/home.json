@@ -2,9 +2,9 @@
   "tagline": "Widescreen, full resolution, Biollante playable, Solo Destruction. Runs from your own game copy.",
   "whats_new_title": "What's new",
   "whats_new": [
-    ["FIX", "The HUD keeps its shape at every window size"],
-    ["NEW", "Camera shake can be turned off"],
-    ["FIX", "Health bars stay inside their frame (Enhanced and up)"],
-    ["FIX", "Save backups now take megabytes, not about 5 GB each"]
+    ["FIX", "A rare crash a few seconds after starting"],
+    ["FIX", "PLAY no longer starts a second copy of the game"],
+    ["NEW", "The lens flare can be turned off"],
+    ["FIX", "The HUD keeps its shape at every window size"]
   ]
 }

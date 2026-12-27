@@ -41,6 +41,19 @@ If something looks wrong, your old folder still has everything.
 
 The game itself is in its own repository: **[replayrevival/ste-recomp](https://github.com/replayrevival/ste-recomp)**. The download on its [Releases](https://github.com/replayrevival/ste-recomp/releases/latest) page contains the game and this launcher together.
 
+## What's new in v0.4.7
+
+**Updating:** unzip into a new folder and use **Bring over my saves, settings and mods** (see above), then press PLAY once.
+
+- **Fixed:** a rare crash a few seconds after the game started.
+- **Fixed:** PLAY no longer starts a second copy of the game. The running game comes to the front instead.
+- **New setting:** the lens flare some beam attacks show can be switched off (Game > Interface).
+
+## What's new in v0.4.6
+
+- **Fixed:** the HUD keeps its original shape at every window size, and health bars stay inside their frame (Enhanced, Remastered and Ultra).
+- **New setting:** camera shake can be switched off (Game > Interface).
+
 ## What's new in v0.4.5
 
 **Updating:** unzip into a new folder and use **Bring over my saves, settings and mods** (see above), then press PLAY once.

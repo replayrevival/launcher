@@ -1,1 +1,3 @@
 PLAY no longer starts a second copy when the game is already running; the running window comes to the front.
+New video setting to switch off the lens flare that some beam attacks show.
+Fixed a rare crash a few seconds after starting the game.

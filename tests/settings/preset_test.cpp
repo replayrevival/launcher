@@ -38,6 +38,11 @@ int main(int argc, char** argv) {
     s.applyPreset("original");
     CHECK(s.value("video.camera_shake").value_or("") == "0" && s.activePreset() == "original");
     s.set("video.camera_shake", std::nullopt);
+    // so is the lens flare
+    s.set("video.lens_flare", "0");
+    s.applyPreset("original");
+    CHECK(s.value("video.lens_flare").value_or("") == "0" && s.activePreset() == "original");
+    s.set("video.lens_flare", std::nullopt);
     // Custom settings stay as they are
     s.applyPreset("enhanced");
     s.set("video.hud_bar_fit", std::nullopt);
